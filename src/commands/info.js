@@ -234,7 +234,9 @@ module.exports = {
       if (!id) return msg.reply(`❌ Cú pháp: \`${prefix}info item <id>\``);
       const it = getItem(id);
       if (!it) return msg.reply(`❌ Không tìm thấy item \`${id}\`.`);
-      return msg.reply({ embeds: [itemEmbed(it, prefix)] });
+      const embed = itemEmbed(it, prefix);
+      const files = require('../game/item_art').applyItemArt(embed, it);
+      return msg.reply({ embeds: [embed], files });
     }
 
     // ===== info mob <id> =====

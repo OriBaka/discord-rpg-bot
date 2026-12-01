@@ -1,0 +1,13 @@
+// Bundled inventory art. Explicit catalog prevents arbitrary attachment paths.
+const path = require('node:path');
+const IDS = Object.freeze(['short_bow','pick_wood','pick_copper','pick_iron','pick_silver','pick_gold','pick_mithril','rod_wood','rod_bamboo','rod_iron','rod_silver']);
+function applyItemArt(embed,item) {
+  if (!item) return [];
+  // Preserve administrator-provided external artwork.
+  if (item.image_url?.startsWith('https://')) { embed.setThumbnail(item.image_url); return []; }
+  if (!IDS.includes(item.id)) return [];
+  const name=`item-${item.id}.png`;
+  embed.setThumbnail(`attachment://${name}`);
+  return [{attachment:path.join(__dirname,'../../assets/items',`${item.id}.png`),name}];
+}
+module.exports={IDS,applyItemArt};
