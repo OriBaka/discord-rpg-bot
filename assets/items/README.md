@@ -51,3 +51,14 @@ Art catalog: 36 icons total. All 11 existing Dawnwatch items now have artwork,
 including weapons/offhands for all three classes and five shared light armor
 pieces. Coverage is tested against adventurer_gear.PIECES. Trailwarden and
 Emberguard remain future art batches.
+
+## Trailwarden warrior kit — seven-piece batch
+
+- trailwarden_sword, trailwarden_shield
+- trailwarden_helm, trailwarden_coat, trailwarden_leggings, trailwarden_boots, trailwarden_gloves
+
+Dark brown leather, moss green fabric, gray steel with restrained travel wear.
+Separate reference-guided pixel/voxel icons. Level12 and craft-exclusive sources
+remain unchanged; no shop insertion, stats, recipe or class restrictions changed.
+Art catalog: 43 icons total. Wand/focus/bow/quiver remain for the next batch
+to finish the eleven-item Trailwarden line. Emberguard remains pending.
