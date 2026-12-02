@@ -35,3 +35,17 @@ Existing HTTPS image_url overrides the local art as usual.
 icons, completing the three starter class weapons with the approved Short Bow.
 Catalog now has 25 images (21 shop tools, 3 starter weapons, 1 custom Reginarium).
 Other combat weapons/armor remain pending future art batches, not placeholders.
+
+## Dawnwatch warrior kit — complete seven-piece art batch
+
+- dawnwatch_sword, dawnwatch_shield
+- dawnwatch_helm, dawnwatch_coat, dawnwatch_leggings, dawnwatch_boots, dawnwatch_gloves
+
+Cohesive beginner watchman palette: brown leather, cream cloth, copper trim and
+small amber accents. Individual standalone pixel/voxel icons guided by the
+approved bow. Light armor stays light armor; this is artwork, not a new item set
+bonus or class restriction. All existing prices/stats/shop/recipe sources remain.
+
+Art catalog: 32 icons total. This completes the warrior loadout's seven pieces,
+not the entire 11-item Dawnwatch line: wand/bow/focus/quiver remain for the next
+class-specific batch, followed by Trailwarden/Emberguard in later batches.
