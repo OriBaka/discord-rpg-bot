@@ -19,6 +19,7 @@ module.exports = {
   aliases: ['equip2', 'trang_bi', 'tb'],
   description: 'Xem trang bị đang mặc: !gear [@user]',
   async execute(msg, args) {
+    if (args[0] === 'preview') return msg.reply(require('../game/gear_preview').render(msg.author.id));
     const prefix = require('../game/prefix').getPrefix();
     const target = resolveTarget(msg, args[0]);
     const p = getPlayer(target.id);

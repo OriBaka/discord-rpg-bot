@@ -91,8 +91,10 @@ const definitions = [
   },
   {
     data: new SlashCommandBuilder().setName('gear').setDescription('Xem trang bị đang mặc')
+      .addBooleanOption(o => o.setName('preview').setDescription('Xem trước trang bị của chính mình (chỉ đọc)'))
       .addUserOption(o => o.setName('user').setDescription('Xem của user khác').setRequired(false)),
     handler: { cmdName: 'gear', extractArgs: (i) => {
+      if (i.options.getBoolean?.('preview')) return ['preview'];
       const u = i.options.getUser('user');
       return u ? [u] : [];
     }},
