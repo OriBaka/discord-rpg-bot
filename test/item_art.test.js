@@ -6,7 +6,7 @@ const h=require('./harness');
 let db,commands,art;
 before(()=>{h.quiet();db=require('../src/db/database');commands=h.loadCommands();art=require('../src/game/item_art');h.loud();});
 test('bundled item images exist, are PNGs, and refer to real shop items without modifying economy',()=>{
- assert.equal(art.IDS.length,23);
+ assert.equal(art.IDS.length,25);
  for(const id of art.IDS){
   if (id !== 'reginarium_sword') assert.ok(db.prepare('SELECT 1 FROM items JOIN shop ON shop.item_id=items.id WHERE items.id=?').get(id),id);
   const e=new EmbedBuilder();const files=art.applyItemArt(e,{id});assert.equal(files.length,1);

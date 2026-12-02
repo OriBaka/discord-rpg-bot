@@ -96,6 +96,12 @@ module.exports = {
     if (achievementTitle) embed.addFields({ name: '🎖️ Danh hiệu thành tựu', value: achievementTitle.slice(0, 256) });
     const auraState = require('../game/aura').get(msg.author.id);
     if (auraState?.active_stat) embed.addFields({ name: '✨ Aura', value: require('./aura').describe(auraState) });
-    return msg.reply({ embeds: [embed] });
+    const evolution = require('../game/evolution');
+    const choices = require('../db/database').prepare('SELECT domain,root,branch FROM evolution_choices WHERE user_id=? ORDER BY domain,root').all(p.user_id);
+    embed.addFields({ name: '🌿 Tiến hóa', value: choices.map(r => `${r.root}: **${evolution.definition(r.domain,r.root)?.branches[r.branch]?.name || r.branch}**${r.domain === 'class' && r.root === p.primary_class ? ' ✅' : ''}`).join('\n').slice(0,1024) || `Chưa chọn nhánh · ${prefix}evolve help` });
+    const coop = require('../game/contracts').getService().act(p.user_id, 'profile');
+    embed.addFields({ name: '🤝 Thành tích hợp tác', value: `${coop.merit} công trạng · ${coop.completed} hợp đồng · ${coop.badge}` });
+    const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+    return msg.reply({ embeds: [embed], components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`inspect:gear:${p.user_id}`).setLabel('👕 Xem trước trang bị').setStyle(ButtonStyle.Secondary))] });
   },
 };

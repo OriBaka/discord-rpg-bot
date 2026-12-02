@@ -966,3 +966,21 @@ Reginarium: ảnh pixel/voxel kiếm đen với mạch tinh thể xanh ngọc đ
 cho ID `reginarium_sword` qua `%info item reginarium_sword`. Chỉ áp dụng nếu món
 đã tồn tại trong DB (ví dụ admin tạo qua Discord); không seed lại kiếm, không
 đổi chỉ số/giá hoặc tạo nguồn nhận. HTTPS image_url đã đặt vẫn được ưu tiên.
+
+### 🎨 Shop detail, equipment gallery and richer profiles
+
+- Shop pages now include up to eight **🔎 item detail** buttons for exactly the
+  visible items, alongside existing filters/navigation. Opens an owner-only,
+  ephemeral detail card with artwork and stats; never purchases/equips anything.
+  Removed shop items are revalidated on click; HTTPS admin artwork still wins.
+- `%gear preview` or `/gear preview:true` opens your current equipment gallery:
+  all slots, current main-weapon art if available, buttons to inspect each item.
+  It is a read-only gallery, **not a paper-doll/avatar render** or full armor-art
+  set. Items without art retain text stats. Existing `%compare <id> [slot]`
+  continues to simulate stat changes without equipping anything.
+- `%me` shows permanent class/profession branches, cooperation merit/completed
+  contracts/badge, and a button to open the gallery. Existing titles/Aura remain.
+- Starter weapon artwork now includes `wood_sword` and `apprentice_wand`, matching
+  the approved `short_bow` voxel/pixel style. This is the first combat-weapon
+  art batch, **not** completion of every weapon/armor. No stats/prices/source
+  restrictions or sword acquisition changed.

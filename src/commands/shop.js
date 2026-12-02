@@ -108,6 +108,10 @@ function renderShopPage({ msg, userId, filter, page, replyFn, playerGold, player
     formatItem: (r) => formatShopLine(r, playerLevel, userId),
     footer: `Vàng: ${playerGold} 💰${playerLevel != null ? ` • LV ${playerLevel}` : ''}`,
   });
+  const perPage = paginator.PER_PAGE;
+  const safePage = Math.max(0, Math.min(Number(page) || 0, Math.max(0, Math.ceil(filtered.length / perPage) - 1)));
+  const visible = filtered.slice(safePage * perPage, (safePage + 1) * perPage);
+  components.push(...require('../game/gear_preview').detailRows(userId, visible.map(r => ({id:r.item_id,name:r.name})), 'shop'));
   return replyFn({ embeds: [embed], components });
 }
 

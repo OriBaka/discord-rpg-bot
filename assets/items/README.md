@@ -28,3 +28,10 @@ blade with cyan crystal veins. Registered by exact ID for existing Discord-admin
 created items. No item seeding, stat modification, shop/drop/recipe source added.
 This brings the art catalog to 23 icons (22 seeded shop items plus this custom ID).
 Existing HTTPS image_url overrides the local art as usual.
+
+## Starter combat weapons
+
+`wood_sword.png` and `apprentice_wand.png` are standalone reference-guided voxel
+icons, completing the three starter class weapons with the approved Short Bow.
+Catalog now has 25 images (21 shop tools, 3 starter weapons, 1 custom Reginarium).
+Other combat weapons/armor remain pending future art batches, not placeholders.

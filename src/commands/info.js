@@ -305,3 +305,5 @@ module.exports = {
     return msg.reply(`❌ Lệnh con không hợp lệ. Gõ \`${prefix}info help\``);
   },
 };
+
+module.exports.itemEmbed = itemEmbed;
