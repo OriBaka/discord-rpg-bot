@@ -6,7 +6,7 @@ const h=require('./harness');
 let db,commands,art;
 before(()=>{h.quiet();db=require('../src/db/database');commands=h.loadCommands();art=require('../src/game/item_art');h.loud();});
 test('bundled item images exist, are PNGs, and refer to real items without modifying economy',()=>{
- assert.equal(art.IDS.length,43);
+ assert.equal(art.IDS.length,47);
  for(const id of art.IDS){
   if (id !== 'reginarium_sword') assert.ok(db.prepare('SELECT 1 FROM items WHERE id=?').get(id),id);
   const e=new EmbedBuilder();const files=art.applyItemArt(e,{id});assert.equal(files.length,1);
@@ -58,8 +58,10 @@ test('entire eleven-item Dawnwatch line has art without changing equipment sourc
  }
 });
 
-test('Trailwarden warrior art preserves craft-exclusive sources for all seven pieces',()=>{
- for(const suffix of ['sword','helm','coat','leggings','boots','gloves','shield']){
+test('complete eleven-item Trailwarden art preserves craft-exclusive sources',()=>{
+ const pieces=require('../src/game/adventurer_gear').PIECES;
+ assert.equal(pieces.length,11);
+ for(const [suffix] of pieces){
   const id='trailwarden_'+suffix;
   assert.ok(art.IDS.includes(id));
   const item=db.prepare('SELECT * FROM items WHERE id=?').get(id);
