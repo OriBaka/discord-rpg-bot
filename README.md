@@ -1005,7 +1005,7 @@ Tổng kết sát thương HP thực bị mất (gồm DoT), nhận, HP hồi r�
 (heal cùng lượt DoT là giá trị ròng), số lượt hoàn tất, trạng thái thắng/thua/
 hết lượt/dừng/hết hạn; không đo damage overkill hoặc survival duration thời gian thật.
 
-### Art theo bộ — Dawnwatch Chiến Binh
+### Art theo bộ — Dawnwatch hoàn chỉnh
 
 Đợt đầu hoàn thiện art 7 món: `dawnwatch_sword`, `dawnwatch_shield`,
 `dawnwatch_helm`, `dawnwatch_coat`, `dawnwatch_leggings`, `dawnwatch_boots`,
@@ -1013,5 +1013,6 @@ hết lượt/dừng/hết hạn; không đo damage overkill hoặc survival dur
 Xem `%info item dawnwatch_coat`, nút chi tiết shop hoặc `%gear preview` khi
 đang mặc. Đây là art cho đồ sẵn có, không tạo set bonus, không khóa bộ giáp
 dùng chung thành riêng Chiến Binh, không đổi chỉ số/giá/nguồn shop và craft.
-Còn wand/bow/focus/quiver của dòng Dawnwatch cho đợt tiếp theo; chưa có art
+Đã bổ sung `dawnwatch_wand`, `dawnwatch_focus`, `dawnwatch_bow`,
+`dawnwatch_quiver`: hoàn tất **11/11 món Dawnwatch** cho cả ba class. Chưa có art
 toàn bộ Trailwarden/Emberguard. Không tạo hình nhân vật mặc cả bộ.
