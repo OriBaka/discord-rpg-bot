@@ -8,18 +8,15 @@ its slash equivalent. HTTPS administrator artwork remains the override. Shop
 list pages remain compact text, with item IDs for inspecting individual art.
 No economy, stats, sources or requirements modified.
 
-## Completed (two batches)
+## Completed
 - Wooden Bow: short_bow (original selected image unchanged)
 - All six pickaxes: pick_wood/copper/iron/silver/gold/mithril
 - All six rods: rod_wood/bamboo/iron/silver/gold/mithril
 - All three baskets: basket_reed/bamboo/moon
 - All three kitchen knives: knife_kitchen/steel/master
-- Two smith hammers: hammer_tinker/iron
+- All three smith hammers: hammer_tinker/iron/master
 
-## Remaining shop tool
-- hammer_master — Master Forge Hammer. No placeholder assigned.
-
-Shop coverage audited against seeded items JOIN shop: 21 tools, 20 illustrated,
-1 pending. The second batch generated 10 separate reference-guided images,
-reaching the per-turn generation limit. Finish the master hammer next turn,
-then update the coverage assertion in test/item_art.test.js.
+Shop coverage audited against seeded items JOIN shop: all 21 tools illustrated,
+plus the original approved Wooden Bow (22 bundled icons total).
+`test/item_art.test.js` checks complete shop-tool coverage and Discord attachments
+for every registered item. No placeholders or pending shop tools.
