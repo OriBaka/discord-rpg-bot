@@ -5,10 +5,10 @@ const {EmbedBuilder}=require('discord.js');
 const h=require('./harness');
 let db,commands,art;
 before(()=>{h.quiet();db=require('../src/db/database');commands=h.loadCommands();art=require('../src/game/item_art');h.loud();});
-test('bundled item images exist, are PNGs, and refer to real shop items without modifying economy',()=>{
- assert.equal(art.IDS.length,36);
+test('bundled item images exist, are PNGs, and refer to real items without modifying economy',()=>{
+ assert.equal(art.IDS.length,43);
  for(const id of art.IDS){
-  if (id !== 'reginarium_sword') assert.ok(db.prepare('SELECT 1 FROM items JOIN shop ON shop.item_id=items.id WHERE items.id=?').get(id),id);
+  if (id !== 'reginarium_sword') assert.ok(db.prepare('SELECT 1 FROM items WHERE id=?').get(id),id);
   const e=new EmbedBuilder();const files=art.applyItemArt(e,{id});assert.equal(files.length,1);
   assert.equal(e.data.thumbnail.url,`attachment://item-${id}.png`);
   assert.equal(fs.readFileSync(files[0].attachment).subarray(1,4).toString(),'PNG');
@@ -54,6 +54,17 @@ test('entire eleven-item Dawnwatch line has art without changing equipment sourc
  for(const id of ids){
   assert.ok(art.IDS.includes(id));
   assert.ok(db.prepare('SELECT 1 FROM shop WHERE item_id=?').get(id));
+  assert.ok(db.prepare('SELECT 1 FROM recipes WHERE output_id=?').get(id));
+ }
+});
+
+test('Trailwarden warrior art preserves craft-exclusive sources for all seven pieces',()=>{
+ for(const suffix of ['sword','helm','coat','leggings','boots','gloves','shield']){
+  const id='trailwarden_'+suffix;
+  assert.ok(art.IDS.includes(id));
+  const item=db.prepare('SELECT * FROM items WHERE id=?').get(id);
+  assert.equal(item.min_level,12);
+  assert.equal(db.prepare('SELECT 1 FROM shop WHERE item_id=?').get(id),undefined);
   assert.ok(db.prepare('SELECT 1 FROM recipes WHERE output_id=?').get(id));
  }
 });
