@@ -961,3 +961,8 @@ Shop list giữ dạng danh sách gọn, dùng ID món trong `%info item <id>` �
 Đã có **21/21 tool shop** cùng ảnh Wooden Bow đã duyệt. Xem búa cuối bằng
 `%info item hammer_master`. Danh sách trong `assets/items/README.md`.
 Không đổi chỉ số/giá/nguồn đồ.
+
+Reginarium: ảnh pixel/voxel kiếm đen với mạch tinh thể xanh ngọc đã được gắn
+cho ID `reginarium_sword` qua `%info item reginarium_sword`. Chỉ áp dụng nếu món
+đã tồn tại trong DB (ví dụ admin tạo qua Discord); không seed lại kiếm, không
+đổi chỉ số/giá hoặc tạo nguồn nhận. HTTPS image_url đã đặt vẫn được ưu tiên.

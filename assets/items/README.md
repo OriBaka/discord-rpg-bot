@@ -20,3 +20,11 @@ Shop coverage audited against seeded items JOIN shop: all 21 tools illustrated,
 plus the original approved Wooden Bow (22 bundled icons total).
 `test/item_art.test.js` checks complete shop-tool coverage and Discord attachments
 for every registered item. No placeholders or pending shop tools.
+
+## Custom server-created item
+
+`reginarium_sword.png`: user-selected pixel/voxel legendary sword, black lost-ore
+blade with cyan crystal veins. Registered by exact ID for existing Discord-admin
+created items. No item seeding, stat modification, shop/drop/recipe source added.
+This brings the art catalog to 23 icons (22 seeded shop items plus this custom ID).
+Existing HTTPS image_url overrides the local art as usual.

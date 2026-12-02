@@ -6,9 +6,9 @@ const h=require('./harness');
 let db,commands,art;
 before(()=>{h.quiet();db=require('../src/db/database');commands=h.loadCommands();art=require('../src/game/item_art');h.loud();});
 test('bundled item images exist, are PNGs, and refer to real shop items without modifying economy',()=>{
- assert.equal(art.IDS.length,22);
+ assert.equal(art.IDS.length,23);
  for(const id of art.IDS){
-  assert.ok(db.prepare('SELECT 1 FROM items JOIN shop ON shop.item_id=items.id WHERE items.id=?').get(id),id);
+  if (id !== 'reginarium_sword') assert.ok(db.prepare('SELECT 1 FROM items JOIN shop ON shop.item_id=items.id WHERE items.id=?').get(id),id);
   const e=new EmbedBuilder();const files=art.applyItemArt(e,{id});assert.equal(files.length,1);
   assert.equal(e.data.thumbnail.url,`attachment://item-${id}.png`);
   assert.equal(fs.readFileSync(files[0].attachment).subarray(1,4).toString(),'PNG');
@@ -19,7 +19,7 @@ test('external art overrides bundled fallback; unknown IDs never create unsafe a
  for(const id of ['../../secret','unregistered_hammer','unknown_item'])assert.deepEqual(art.applyItemArt(new EmbedBuilder(),{id}),[]);
 });
 test('info item sends selected wooden bow and tools as Discord attachments',async()=>{
- for(const id of art.IDS){
+ for(const id of art.IDS.filter(id=>id!=='reginarium_sword')){
   const m=h.fakeMessage('ART_VIEW');let payload;m.reply=async p=>{payload=p;};
   await commands.get('info').execute(m,['item',id]);
   assert.equal(payload.files[0].name,`item-${id}.png`);assert.equal(payload.embeds[0].data.thumbnail.url,`attachment://item-${id}.png`);
@@ -31,4 +31,19 @@ test('every shop tool has bundled artwork',()=>{
  assert.equal(rows.length,21);
  assert.deepEqual(rows.filter(r=>!art.IDS.includes(r.id)).map(r=>r.id),[]);
  assert.equal(new Set(art.IDS).size,art.IDS.length);
+});
+
+test('custom Reginarium art does not seed the item and works with an existing admin-created item',async()=>{
+ assert.equal(db.prepare('SELECT 1 FROM items WHERE id=?').get('reginarium_sword'),undefined);
+ db.prepare("INSERT INTO items(id,name,type,tier,atk,min_level,class_req,weapon_type,soulbound,price) VALUES('reginarium_sword','Reginarium','weapon','legendary',10000,40,'melee','sword',1,9999999)").run();
+ try {
+  const before=db.prepare('SELECT * FROM items WHERE id=?').get('reginarium_sword');
+  const m=h.fakeMessage('ART_VIEW');let payload;m.reply=async p=>{payload=p;};
+  await commands.get('info').execute(m,['item','reginarium_sword']);
+  assert.equal(payload.files[0].name,'item-reginarium_sword.png');
+  assert.equal(payload.embeds[0].data.thumbnail.url,'attachment://item-reginarium_sword.png');
+  assert.deepEqual(db.prepare('SELECT * FROM items WHERE id=?').get('reginarium_sword'),before);
+  assert.equal(db.prepare('SELECT 1 FROM shop WHERE item_id=?').get('reginarium_sword'),undefined);
+  const e=new EmbedBuilder();assert.deepEqual(art.applyItemArt(e,{...before,image_url:'https://example.com/custom.png'}),[]);assert.equal(e.data.thumbnail.url,'https://example.com/custom.png');
+ } finally { db.prepare('DELETE FROM items WHERE id=?').run('reginarium_sword'); }
 });
