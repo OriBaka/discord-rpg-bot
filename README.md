@@ -950,12 +950,13 @@ Tầng II/III chưa công bố/mở; chưa nhận lựa chọn cho cây con chư
 Hook chưa có outbox replay nếu crash giữa settlement và ghi lượt; không tự khôi
 phục lượt đã thất lạc. Đây không phải cuộc đua lịch sử Chương 4.
 
-### Item art — bộ đầu tiên
+### Item art — hai đợt đầu
 
 `%info item short_bow` hiển thị đúng Wooden Bow đã duyệt, theo phong cách
 pixel/voxel. Cùng đợt có 6 cuốc `pick_wood/copper/iron/silver/gold/mithril`
-và 4 cần câu `rod_wood/bamboo/iron/silver`. Ảnh được đính kèm local, không
+và toàn bộ 6 cần câu `rod_wood/bamboo/iron/silver/gold/mithril`, 3 giỏ hái,
+3 dao bếp, 2 búa `hammer_tinker/iron`. Ảnh được đính kèm local, không
 phụ thuộc host ảnh bên ngoài; ảnh HTTPS do admin đặt vẫn được ưu tiên.
 Shop list giữ dạng danh sách gọn, dùng ID món trong `%info item <id>` để xem art.
-Đã có 10/21 tool shop; 11 món còn thiếu được ghi trong `assets/items/README.md`
-để làm tiếp sau giới hạn tạo ảnh của lượt này. Không đổi chỉ số/giá/nguồn đồ.
+Đã có **20/21 tool shop**; còn duy nhất `hammer_master` được ghi trong
+`assets/items/README.md` để làm tiếp sau giới hạn 10 ảnh mới/lượt. Không đổi chỉ số/giá/nguồn đồ.

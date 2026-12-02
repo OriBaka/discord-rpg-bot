@@ -1,6 +1,6 @@
 // Bundled inventory art. Explicit catalog prevents arbitrary attachment paths.
 const path = require('node:path');
-const IDS = Object.freeze(['short_bow','pick_wood','pick_copper','pick_iron','pick_silver','pick_gold','pick_mithril','rod_wood','rod_bamboo','rod_iron','rod_silver']);
+const IDS = Object.freeze(['short_bow','pick_wood','pick_copper','pick_iron','pick_silver','pick_gold','pick_mithril','rod_wood','rod_bamboo','rod_iron','rod_silver','rod_gold','rod_mithril','basket_reed','basket_bamboo','basket_moon','knife_kitchen','knife_steel','knife_master','hammer_tinker','hammer_iron']);
 function applyItemArt(embed,item) {
   if (!item) return [];
   // Preserve administrator-provided external artwork.
