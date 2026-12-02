@@ -1014,14 +1014,15 @@ Xem `%info item dawnwatch_coat`, nút chi tiết shop hoặc `%gear preview` khi
 đang mặc. Đây là art cho đồ sẵn có, không tạo set bonus, không khóa bộ giáp
 dùng chung thành riêng Chiến Binh, không đổi chỉ số/giá/nguồn shop và craft.
 Đã bổ sung `dawnwatch_wand`, `dawnwatch_focus`, `dawnwatch_bow`,
-`dawnwatch_quiver`: hoàn tất **11/11 món Dawnwatch** cho cả ba class. Chưa có art
-toàn bộ Trailwarden/Emberguard. Không tạo hình nhân vật mặc cả bộ.
+`dawnwatch_quiver`: hoàn tất **11/11 món Dawnwatch** cho cả ba class. Trailwarden cũng đã hoàn thiện;
+Emberguard chưa có art. Không tạo hình nhân vật mặc cả bộ.
 
-### Art theo bộ — Trailwarden Lv.12 (Chiến Binh)
+### Art theo bộ — Trailwarden Lv.12 hoàn chỉnh
 
 Đã có art cho `trailwarden_sword/shield/helm/coat/leggings/boots/gloves`,
 tông da nâu sẫm, vải xanh rêu, thép xám và dấu vết đi đường.
 Xem `%info item trailwarden_coat` hoặc bấm món đang mặc trong `%gear preview`.
 Giữ nguyên đồ **craft-exclusive**, không thêm shop/drop, không đổi chỉ số hoặc
-recipe; giáp dùng chung vẫn giữ nguyên class requirements. Chưa hoàn tất cả
-dòng: wand/focus/bow/quiver sẽ làm ở đợt tiếp, Emberguard chưa có art.
+recipe; giáp dùng chung vẫn giữ nguyên class requirements. Đã bổ sung
+`trailwarden_wand/focus/bow/quiver`, hoàn tất **11/11 món** cho cả ba class.
+Emberguard chưa có art.
