@@ -6,7 +6,7 @@ const h=require('./harness');
 let db,commands,art;
 before(()=>{h.quiet();db=require('../src/db/database');commands=h.loadCommands();art=require('../src/game/item_art');h.loud();});
 test('bundled item images exist, are PNGs, and refer to real items without modifying economy',()=>{
- assert.equal(art.IDS.length,47);
+ assert.equal(art.IDS.length,54);
  for(const id of art.IDS){
   if (id !== 'reginarium_sword') assert.ok(db.prepare('SELECT 1 FROM items WHERE id=?').get(id),id);
   const e=new EmbedBuilder();const files=art.applyItemArt(e,{id});assert.equal(files.length,1);
@@ -66,6 +66,16 @@ test('complete eleven-item Trailwarden art preserves craft-exclusive sources',()
   assert.ok(art.IDS.includes(id));
   const item=db.prepare('SELECT * FROM items WHERE id=?').get(id);
   assert.equal(item.min_level,12);
+  assert.equal(db.prepare('SELECT 1 FROM shop WHERE item_id=?').get(id),undefined);
+  assert.ok(db.prepare('SELECT 1 FROM recipes WHERE output_id=?').get(id));
+ }
+});
+
+test('Emberguard warrior art preserves Lv25 craft-exclusive sources for seven pieces',()=>{
+ for(const suffix of ['sword','helm','coat','leggings','boots','gloves','shield']){
+  const id='emberguard_'+suffix;
+  assert.ok(art.IDS.includes(id));
+  assert.equal(db.prepare('SELECT min_level FROM items WHERE id=?').get(id).min_level,25);
   assert.equal(db.prepare('SELECT 1 FROM shop WHERE item_id=?').get(id),undefined);
   assert.ok(db.prepare('SELECT 1 FROM recipes WHERE output_id=?').get(id));
  }

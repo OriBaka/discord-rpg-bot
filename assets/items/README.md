@@ -63,3 +63,16 @@ Separate reference-guided pixel/voxel icons. Level12 and craft-exclusive sources
 remain unchanged; no shop insertion, stats, recipe or class restrictions changed.
 Art catalog: 47 icons total. All eleven Trailwarden items now have standalone
 artwork, tested against adventurer_gear.PIECES. Emberguard remains pending.
+
+## Emberguard warrior kit — seven-piece batch
+
+- emberguard_sword, emberguard_shield
+- emberguard_helm, emberguard_coat, emberguard_leggings, emberguard_boots, emberguard_gloves
+
+Black leather, charcoal crimson fabric, dark steel and warm copper/amber accents.
+Individual reference-guided pixel/voxel icons matching the previous sets' style.
+No divine/sword acquisition, item stats, recipes, prices or class gates changed.
+Level25 craft-only sources remain unchanged; no shop/drop additions.
+Art catalog: 54 icons total. Four Emberguard items still pending:
+emberguard_wand, emberguard_focus, emberguard_bow, emberguard_quiver.
+Dawnwatch and Trailwarden remain complete at eleven each.
