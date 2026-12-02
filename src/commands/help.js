@@ -57,6 +57,7 @@ function buildSections(prefix) {
         `\`${prefix}hunt list\` xem các khu vực`,
         `\`${prefix}hunt <zone>\` săn ở khu vực cụ thể`,
         `\`${prefix}hunt <mob_id>\` săn quái chỉ định`,
+        `\`${prefix}train help\` — phòng tập thử cả hai nhánh, không thưởng/không chọn nhánh`,
         `\`${prefix}evolve help\` — tiến hóa class & chuyên tinh nghề vĩnh viễn (Lv.25)`,
         `\`${prefix}contract help\` — hợp đồng tổ đội 2–4 người, công trạng & huy hiệu`,
         `\`${prefix}casino help\` — slot, blackjack, RPS/xúc xắc PvP (chip riêng miễn phí)`,

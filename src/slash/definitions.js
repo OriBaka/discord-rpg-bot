@@ -54,6 +54,9 @@ const JOB_CHOICES = jobChoicesModule.JOB_TYPES.map(t => ({
 }));
 
 const definitions = [
+  { data: new SlashCommandBuilder().setName('train').setDescription('Phòng tập nhánh chiến đấu, không thưởng hoặc khóa nhánh')
+      .addStringOption(o => o.setName('args').setDescription('help | start magic hexer armor | act withering_hex | stop')),
+    handler: simpleHandler('train', i => (i.options.getString('args') || '').trim().split(/\s+/).filter(Boolean)) },
   { data: new SlashCommandBuilder().setName('evolve').setDescription('Tiến hóa class/chuyên tinh nghề vĩnh viễn, xác nhận hai bước')
       .addStringOption(o => o.setName('args').setDescription('help | class magic | job mining | trial/choose/confirm class magic hexer [mã]')),
     handler: simpleHandler('evolve', i => (i.options.getString('args') || '').trim().split(/\s+/).filter(Boolean)) },

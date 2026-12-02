@@ -376,6 +376,7 @@ async function handle(interaction) {
   // ============================================================
   // PAGINATION BUTTONS: page:<domain>:<userId>:<filter>:<page>
   // ============================================================
+  if (domain === 'training') return require('./commands/train').handle(interaction);
   if (domain === 'inspect') return require('./game/gear_preview').handle(interaction);
   if (domain === 'page') {
     try {
