@@ -1026,3 +1026,11 @@ Giữ nguyên đồ **craft-exclusive**, không thêm shop/drop, không đổi c
 recipe; giáp dùng chung vẫn giữ nguyên class requirements. Đã bổ sung
 `trailwarden_wand/focus/bow/quiver`, hoàn tất **11/11 món** cho cả ba class.
 Emberguard chưa có art.
+
+### Art theo bộ — Emberguard Lv.25 (đợt 1)
+
+Đã có art `emberguard_sword/shield/helm/coat/leggings/boots/gloves`,
+tông da đen, vải đỏ than, thép sẫm và viền đồng nóng. Xem qua
+`%info item emberguard_coat` hoặc `%gear preview` khi đang mặc.
+Giữ nguyên **craft-exclusive**, không đổi giá/chỉ số/công thức hay class yêu cầu.
+Đây là 7/11 món; wand/focus/bow/quiver sẽ làm tiếp, chưa nhận là hoàn tất bộ.
