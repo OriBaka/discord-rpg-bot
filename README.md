@@ -2,7 +2,7 @@
 
 Bot Discord RPG chơi bằng text: nhân vật, class, trang bị nhiều slot, săn quái, nghề, pet, bang hội, PvP, trade, quest và thành tựu.
 
-- **57 lệnh** prefix + **61 slash command** (40 người chơi + 15 admin)
+- **58 lệnh** prefix + **62 slash command** (40 người chơi + 15 admin)
 - Dữ liệu SQLite, không cần server database riêng
 - Node.js ≥ 18 (khuyến nghị 20)
 
@@ -984,3 +984,23 @@ cho ID `reginarium_sword` qua `%info item reginarium_sword`. Chỉ áp dụng n�
   the approved `short_bow` voxel/pixel style. This is the first combat-weapon
   art batch, **not** completion of every weapon/armor. No stats/prices/source
   restrictions or sword acquisition changed.
+
+### 🧪 Phòng tập nhánh chiến đấu
+
+`%train help`, `%train start magic hexer armor`, `%train` xem ván,
+`%train act withering_hex`, `%train stop`; có nút owner-only cho 4 chiêu +
+Attack/Defend/Dừng, slash `/train args:...`, alias practice/phongtap.
+
+Thử tự do cả 6 nhánh (kể cả sau khi chọn nhánh thật), không cần nhân vật.
+HP1200 ATK100 DEF100, NL60 đầu trận; mượn 3 chiêu nền hỗ trợ combo + chiêu nhánh.
+Địch armor (HP1800 ATK100 DEF300), striker (1400/180/80), endurance (2600/80/120)
+luôn Attack. Cùng engine tactical_turn với trận thật: năng lượng, CD, DoT,
+khống chế, buff và combo; không phải AI boss hay benchmark cân bằng PvP.
+
+Mỗi người một ván, start thay ván cũ; tối đa30 lượt người chơi/30 phút cố định.
+Lưu JSON riêng qua restart, token+version chặn nút cũ/double-click; không tạo
+row battles, không sửa loadout/HP/vàng/inventory/evolution, không hook thành tựu,
+hợp đồng/tiến độ, không phát thưởng hoặc chứng nhận evolve trial.
+Tổng kết sát thương HP thực bị mất (gồm DoT), nhận, HP hồi ròng mỗi lượt
+(heal cùng lượt DoT là giá trị ròng), số lượt hoàn tất, trạng thái thắng/thua/
+hết lượt/dừng/hết hạn; không đo damage overkill hoặc survival duration thời gian thật.
