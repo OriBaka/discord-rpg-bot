@@ -6,7 +6,7 @@ const h=require('./harness');
 let db,commands,art;
 before(()=>{h.quiet();db=require('../src/db/database');commands=h.loadCommands();art=require('../src/game/item_art');h.loud();});
 test('bundled item images exist, are PNGs, and refer to real shop items without modifying economy',()=>{
- assert.equal(art.IDS.length,32);
+ assert.equal(art.IDS.length,36);
  for(const id of art.IDS){
   if (id !== 'reginarium_sword') assert.ok(db.prepare('SELECT 1 FROM items JOIN shop ON shop.item_id=items.id WHERE items.id=?').get(id),id);
   const e=new EmbedBuilder();const files=art.applyItemArt(e,{id});assert.equal(files.length,1);
@@ -48,8 +48,9 @@ test('custom Reginarium art does not seed the item and works with an existing ad
  } finally { db.prepare('DELETE FROM items WHERE id=?').run('reginarium_sword'); }
 });
 
-test('Dawnwatch warrior kit has art for all seven slots without changing equipment sources',()=>{
- const ids=['sword','helm','coat','leggings','boots','gloves','shield'].map(s=>'dawnwatch_'+s);
+test('entire eleven-item Dawnwatch line has art without changing equipment sources',()=>{
+ const ids=require('../src/game/adventurer_gear').PIECES.map(([suffix])=>'dawnwatch_'+suffix);
+ assert.equal(ids.length,11);
  for(const id of ids){
   assert.ok(art.IDS.includes(id));
   assert.ok(db.prepare('SELECT 1 FROM shop WHERE item_id=?').get(id));
