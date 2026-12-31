@@ -283,7 +283,10 @@ async function handleCommand(msg, args, type) {
     .setDescription(text)
     .setFooter({ text: `Lv.${lastXpRes?.level ?? job.level} (${lastXpRes?.xp ?? job.xp}${lastXpRes ? '/' + lastXpRes.xpToNext : ''} XP)` });
   const { buildAgainRow } = require('../game/again_button');
-  if (done > 0) require('../game/evolution').recordAction(msg, jobType);
+  if (done > 0) {
+    require('../game/evolution').recordAction(msg, jobType);
+    require('../game/seasonal_events').recordAction(msg, jobType);
+  }
   return msg.reply({ embeds: [embed], components: [buildAgainRow(type, msg.author.id, [recipeId, ...(done > 1 ? [`x${done}`] : [])])] });
 }
 
