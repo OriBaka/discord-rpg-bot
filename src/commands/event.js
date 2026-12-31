@@ -17,6 +17,10 @@ module.exports={name:'event',aliases:['sukien'],description:'Sự kiện theo m�
   if(action==='admin'){
    if(!(process.env.ADMIN_IDS||'').split(',').map(x=>x.trim()).includes(u))return msg.reply('🔒 Chỉ admin bot ADMIN_IDS quản lý lịch toàn bot.');
    const [sub,id,...rest]=args.slice(1);
+   if(sub==='demo'){
+    const manager=require('../game/seasonal_rehearsal').getManager();
+    const session=manager.create(u);return msg.reply(manager.act(u,session.id,'info'));
+   }
    if(sub==='channel'){
     if(!msg.guild)return msg.reply('Chỉ cấu hình kênh trong server Discord.');
     const db=require('../db/database');
@@ -37,7 +41,7 @@ module.exports={name:'event',aliases:['sukien'],description:'Sự kiện theo m�
     s.schedule(id,rest.map(Date.parse));return msg.reply('✅ Đã lưu lịch cố định. Không ghi đè hoặc mở lại mùa; dùng admin status để kiểm tra.');
    }
    if(['pause','resume'].includes(sub)){s.pause(id,sub==='pause');return msg.reply('✅ Đã '+(sub==='pause'?'tạm dừng':'tiếp tục theo lịch gốc')+'.');}
-   return msg.reply(`${p}event admin channel #kênh/off | preview/status lunar_2027 | schedule lunar_2027 <công-bố UTC> <mở UTC> <dừng UTC> <đóng-shop UTC> | pause/resume lunar_2027. Lịch không sửa/xóa, chơi 7–31 ngày, báo trước ít nhất 24h, shop thêm 1–7 ngày.`);
+   return msg.reply(`${p}event admin demo | channel #kênh/off | preview/status lunar_2027 | schedule lunar_2027 <công-bố UTC> <mở UTC> <dừng UTC> <đóng-shop UTC> | pause/resume lunar_2027. Lịch không sửa/xóa, chơi 7–31 ngày, báo trước ít nhất 24h, shop thêm 1–7 ngày.`);
   }
   if(action==='collection'){
    const rows=s.collection(u);return msg.reply({content:'🏮 **Kỷ vật sự kiện của bạn**\n'+(rows.map(r=>`**${r.name}** · ${r.run}/${r.reward}\n${r.desc}`).join('\n')||'Chưa có kỷ vật.')+`\nDùng ${p}event equip <mùa> <quà> để trưng bày; equip off để cất hết. Quà không giao dịch/không bán, không phát lại phiên bản mùa cũ.`,allowedMentions:{parse:[]}});

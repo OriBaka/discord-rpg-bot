@@ -1134,3 +1134,23 @@ Chỉ hỗ trợ **một bot scheduler trên cùng DB**. Discord nonce cố đ�
 hỗ trợ chống lặp trong cửa sổ gần đây của Discord; delivery vẫn best-effort:
 crash sau gửi nhưng trước ghi DB có thể lặp nếu retry ngoài cửa sổ đó, không cam kết
 exactly-once xuyên Discord/SQLite. Shutdown chờ lượt gửi đang chạy trước đóng DB.
+
+### Diễn tập riêng cho admin — không mở mùa thật
+
+`%event admin demo` hoặc `/event args: admin demo` mở phiên Nguyệt Đăng giả,
+chỉ dành cho ADMIN_IDS. Dùng các nút mô phỏng hai mục tiêu, nhận xu/thắp đèn,
+qua ngày giả, xem trước/xác nhận đổi quà, trang bị trên hồ sơ thử và chuyển
+announced → active → exchange → closed. Có nút pause/resume để thử chặn thao tác.
+Không quay lui đồng hồ để mở lại mùa; tạo phiên mới để bắt đầu lại.
+
+Mỗi admin một SQLite **RAM riêng**, tối đa 20 phiên, tự hết hạn cứng sau 30 phút;
+restart hoặc Kết thúc phiên xóa toàn bộ dữ liệu thử. Không cần nhân vật thật.
+Dùng chung service seasonal và renderer ngoại hình nhưng không ghi production,
+không cấp quà limited thật, không thay lịch, không gửi bản tin và không đọc hồ sơ
+thật. Mọi nút thử kiểm tra lại chủ phiên và ADMIN_IDS, phản hồi riêng tư;
+bảng đầu theo cơ chế reply hiện có của lệnh nên có thể công khai. Nút thử dùng
+namespace riêng, không gọi handler event production.
+
+Xem [checklist diễn tập trên Discord](docs/SEASONAL_REHEARSAL.md). Demo không thay
+thế smoke test Railway/Discord hay kiểm tra giao nhận thông báo thật; mặc định
+mùa vẫn ẩn và chưa có lịch production.
