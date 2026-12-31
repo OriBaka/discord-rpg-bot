@@ -95,6 +95,7 @@ async function finalizeBattle(interaction, battleRow, log) {
 }
 
 async function handle(interaction) {
+  if (interaction.customId.startsWith('season:')) return require('./game/seasonal_ui').handle(interaction);
   const customId = interaction.customId;
   if (customId.startsWith('tower:')) return require('./game/tower_ui').handle(interaction);
   if (customId.startsWith('aura:')) return require('./game/aura_ui').handle(interaction);

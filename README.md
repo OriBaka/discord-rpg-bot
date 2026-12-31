@@ -1058,8 +1058,8 @@ Bốn mốc chuẩn `YYYY-MM-DDTHH:mm:ssZ`; lịch công bố từ hiện tại,
 chơi 7–31 ngày (khuyên **14 ngày**), thêm 1–7 ngày chỉ đổi quà. Không đặt lịch
 trùng; lịch đã tạo không sửa/xóa hoặc dùng lại ID, kể cả mùa đã hết. Phases:
 ẩn → công bố → active → exchange → closed; pause chặn kiếm/đổi nhưng không
-kéo dài lịch, tới close vẫn đóng. Không tự động broadcast/kênh announce trong
-bản đầu: admin cần công bố lịch thủ công qua kênh thông báo hiện có. Lịch là
+kéo dài lịch, tới close vẫn đóng. Có kênh thông báo tự động tùy chọn bằng
+`%event admin channel #kênh` (ADMIN_IDS, trong server); `off` để tắt. Lịch là
 giờ thật, không theo weather clock; ngày nhiệm vụ cố định UTC+7. Chưa có giao
 diện hủy/dời lịch, vì vậy phải kiểm tra kỹ bốn mốc trước khi schedule.
 
@@ -1106,3 +1106,31 @@ hai lần. Hook chưa có outbox nên crash giữa gameplay settlement và recor
 thể mất một lượt góp; không replay reward. Không có timer để mở lại mùa sau
 restart; pha tính trực tiếp theo giờ ở mỗi thao tác. Không thay nguồn đồ craft/
 boss, không sức mạnh limited, không thêm nguồn nhận Kiếm Thất Đại Tội.
+
+
+### Bảng event và thông báo theo lịch
+
+`%event` hoặc `/event` mở bảng nút cá nhân: Lễ hội, Kỷ vật của tôi,
+Nhiệm vụ hôm nay, Nhận xu, Thắp đèn tế và Đổi quà tùy giai đoạn.
+Shop có nút xem từng quà, mô tả/giá/điều kiện và **Xác nhận đổi**;
+Đăng Hồ và bộ skin có ảnh minh họa (skin minh họa kiếm, phần thưởng gồm cả
+kiếm/trượng/cung). Xem trước không trừ xu. Lệnh gõ `buy` cũ vẫn được hỗ trợ.
+Nút chỉ dành cho người mở bảng; phản hồi nút riêng tư. Nút cũ kiểm tra lại
+mùa, phase, số dư và quyền sở hữu trước khi thực hiện; thông tin/nút trong tin
+nhắn cũ không phải bằng chứng shop còn mở. Bộ sưu tập vẫn xem được khi hết mùa.
+
+ADMIN_IDS dùng `%event admin channel #kênh` để chọn một kênh event riêng cho
+server hiện tại; bot kiểm tra kênh cùng server và quyền View Channel/Send Messages.
+Không bật thông báo mặc định, không tạo lịch mùa và không ping everyone/role.
+Bot kiểm tra mỗi 30 giây, báo công bố/mở hoạt động/chỉ đổi quà/đóng mùa, kèm
+mốc giờ thật. Pause không gửi thông báo và không kéo dài lịch.
+
+Lưu khóa giao nhận theo server + mùa + phase sau khi Discord gửi thành công;
+restart bình thường không gửi lặp. Khi bỏ lỡ nhiều mốc, chỉ báo **giai đoạn hiện tại**,
+không phát dồn các thông báo cũ. Server mới đăng ký sau khi mùa đã đóng không
+nhận lịch sử đóng; đổi kênh không phát lại phase đã gửi tại server đó.
+Lỗi gửi giữ trạng thái chưa gửi để thử lại, không dừng các server khác.
+Chỉ hỗ trợ **một bot scheduler trên cùng DB**. Discord nonce cố định + enforceNonce
+hỗ trợ chống lặp trong cửa sổ gần đây của Discord; delivery vẫn best-effort:
+crash sau gửi nhưng trước ghi DB có thể lặp nếu retry ngoài cửa sổ đó, không cam kết
+exactly-once xuyên Discord/SQLite. Shutdown chờ lượt gửi đang chạy trước đóng DB.

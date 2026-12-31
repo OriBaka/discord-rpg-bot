@@ -76,3 +76,65 @@ test('equipped weapon skin changes only gallery/profile thumbnail for matching c
  svc.equip(u,'off');assert.equal(gallery.render(u).embeds[0].data.thumbnail.url,'attachment://item-wood_sword.png');
  svc.equip(u,'lunar_2027','weapon');player.updatePlayer(u,{primary_class:'magic'});assert.equal(gallery.render(u).embeds[0].data.thumbnail.url,'attachment://item-wood_sword.png');
 });
+function interaction(owner,run,action,user=owner){const out=[];return {customId:`season:${owner}:${run}:${action}`,user:{id:user},out,deferReply:async p=>out.push({deferred:p}),reply:async p=>out.push(p),editReply:async p=>out.push(p)};}
+test('event UI navigation respects phases, preview does not debit, confirmation is atomic and owner bound',async()=>{
+ const f=fixture();f.schedule();earn(f,1);const ui=require('../src/game/seasonal_ui'),original=events.getService;events.getService=()=>f.s;
+ try{
+  const m=h.fakeMessage('A');let payload;m.reply=async p=>payload=p;await commands.get('event').execute(m,['shop']);
+  const buttons=payload.components.flatMap(r=>r.toJSON().components);assert.ok(buttons.some(b=>b.custom_id.endsWith(':preview_fox')));assert.ok(buttons.some(b=>b.custom_id.endsWith(':daily')));
+  const wrong=interaction('A','lunar_2027','confirm_title','B');await require('../src/buttons').handle(wrong);assert.equal(wrong.out[0].ephemeral,true);assert.equal(f.s.status('A').coins,40);
+  const preview=interaction('A','lunar_2027','preview_title');await ui.handle(preview);assert.match(preview.out[1].embeds[0].data.description,/chưa trừ xu/);assert.equal(f.s.status('A').coins,40);
+  const confirm=interaction('A','lunar_2027','confirm_title');await ui.handle(confirm);assert.equal(f.s.status('A').coins,0);assert.equal(f.s.collection('A').length,1);
+  await ui.handle(interaction('A','lunar_2027','confirm_title'));assert.equal(f.s.collection('A').length,1);
+  const image=ui.preview('A',f.s.status('A'),'fox');assert.equal(image.files.length,1);assert.ok(require('node:fs').existsSync(image.files[0].attachment));
+  f.time(f.end);assert.ok(!ui.navigation('A',f.s.status('A')).flatMap(r=>r.toJSON().components).some(b=>b.custom_id.endsWith(':daily')));
+  const late=interaction('A','lunar_2027','daily');await ui.handle(late);assert.match(late.out[1].content,/ngừng hoạt động/);
+  f.time(f.close);const expired=interaction('A','lunar_2027','confirm_lantern');await ui.handle(expired);assert.match(expired.out[1].content,/hết hạn/);
+  const collection=interaction('A','lunar_2027','collection');await ui.handle(collection);assert.match(collection.out[1].content,/Người Thắp/);
+ }finally{events.getService=original;f.db.close();}
+});
+test('old season buttons cannot mutate the current season and paused previews reject',async()=>{
+ const f=fixture();f.schedule();earn(f,1);const original=events.getService;events.getService=()=>f.s;
+ try{const ui=require('../src/game/seasonal_ui'),old=interaction('A','old_season','daily');await ui.handle(old);assert.match(old.out[1].content,/hết hạn/);f.s.pause('lunar_2027',true);const paused=interaction('A','lunar_2027','preview_title');await ui.handle(paused);assert.match(paused.out[1].content,/không còn mở/);assert.equal(f.s.status('A').coins,40);}finally{events.getService=original;f.db.close();}
+});
+function noticeClient(sent,{fail=false,foreign=false}={}){return {channels:{fetch:async()=>({guildId:foreign?'other':'G',isTextBased:()=>true,send:async p=>{if(fail)throw Error('test send denied');sent.push(p);}})}};}
+test('seasonal notices send each current phase once, survive service restart, never ping or replay obsolete phases',async()=>{
+ const f=fixture();f.schedule();f.db.prepare('INSERT INTO seasonal_channels VALUES(?,?)').run('G','C');const notices=require('../src/game/seasonal_notifications'),sent=[];
+ let clock=100000000;let notifier=notices.createNotifier(f.db,()=>clock);
+ await notifier.tick(noticeClient(sent));assert.equal(sent.length,0);
+ clock=100000001;await notifier.tick(noticeClient(sent));assert.equal(sent.length,1);assert.match(sent[0].content,/Sắp diễn ra/);assert.deepEqual(sent[0].allowedMentions,{parse:[]});assert.equal(sent[0].enforceNonce,true);
+ notifier=notices.createNotifier(f.db,()=>clock);await notifier.tick(noticeClient(sent));assert.equal(sent.length,1);
+ clock=f.start;await Promise.all([notifier.tick(noticeClient(sent)),notifier.tick(noticeClient(sent))]);assert.equal(sent.length,2);
+ clock=f.end;await notifier.tick(noticeClient(sent));assert.equal(sent.length,3);assert.match(sent[2].content,/chỉ còn đổi quà/);
+ clock=f.close;await notifier.tick(noticeClient(sent));await notifier.tick(noticeClient(sent));assert.equal(sent.length,4);assert.match(sent[3].content,/Đã kết thúc/);
+ assert.equal(new Set(sent.map(p=>p.nonce)).size,4);f.db.close();
+});
+test('notification failures retry, foreign channels skipped, pause silent and downtime coalesces to current phase',async()=>{
+ const f=fixture();f.schedule();f.db.prepare('INSERT INTO seasonal_channels VALUES(?,?)').run('G','C');const sent=[],n=require('../src/game/seasonal_notifications').createNotifier(f.db,()=>clock);let clock=f.start;
+ await n.tick(noticeClient(sent,{foreign:true}));assert.equal(f.db.prepare('SELECT COUNT(*) n FROM seasonal_notices').get().n,0);
+ const error=console.error;console.error=()=>{};try{await n.tick(noticeClient(sent,{fail:true}));}finally{console.error=error;}
+ assert.equal(f.db.prepare('SELECT COUNT(*) n FROM seasonal_notices').get().n,0);
+ f.time(f.start);f.s.pause('lunar_2027',true);await n.tick(noticeClient(sent));assert.equal(sent.length,0);f.s.pause('lunar_2027',false);
+ clock=f.end;await n.tick(noticeClient(sent));assert.equal(sent.length,1);assert.match(sent[0].content,/chỉ còn đổi quà/);assert.doesNotMatch(sent[0].content,/Sắp diễn ra/);
+ f.db.prepare('DELETE FROM seasonal_channels').run();clock=f.close;await n.tick(noticeClient(sent));assert.equal(sent.length,1);f.db.close();
+});
+test('admin channel configuration checks bot admin, guild, channel and permissions without activating event',async()=>{
+ const before=process.env.ADMIN_IDS;process.env.ADMIN_IDS='NOTICE_ADMIN';
+ try{
+  const m=h.fakeMessage('NOTICE_ADMIN');m.client.channels={fetch:async()=>({guildId:'GUILD1',isTextBased:()=>true,send:async()=>{},permissionsFor:()=>({has:()=>true})})};m.guild.members={me:{}};
+  const runs=root.prepare('SELECT COUNT(*) n FROM seasonal_runs').get().n;
+  await commands.get('event').execute(m,['admin','channel','123']);assert.equal(root.prepare('SELECT channel_id FROM seasonal_channels WHERE guild_id=?').get('GUILD1').channel_id,'123');
+  await commands.get('event').execute(m,['admin','channel','off']);assert.equal(root.prepare('SELECT * FROM seasonal_channels WHERE guild_id=?').get('GUILD1'),undefined);
+  m.client.channels.fetch=async()=>({guildId:'other',isTextBased:()=>true,send:async()=>{}});await commands.get('event').execute(m,['admin','channel','123']);assert.equal(root.prepare('SELECT COUNT(*) n FROM seasonal_channels').get().n,0);
+  assert.equal(root.prepare('SELECT COUNT(*) n FROM seasonal_runs').get().n,runs);
+ }finally{if(before===undefined)delete process.env.ADMIN_IDS;else process.env.ADMIN_IDS=before;}
+});
+
+test('notification revalidates phase after channel fetch and drains a single shared in-flight send',async()=>{
+ const f=fixture();f.schedule();f.db.prepare('INSERT INTO seasonal_channels VALUES(?,?)').run('G','C');let clock=f.start;const sent=[];
+ const n=require('../src/game/seasonal_notifications').createNotifier(f.db,()=>clock);
+ let release;const wait=new Promise(resolve=>release=resolve);
+ const client={channels:{fetch:async()=>{await wait;return {guildId:'G',isTextBased:()=>true,send:async p=>sent.push(p)};}}};
+ const first=n.tick(client),second=n.tick(client);assert.equal(first,second);clock=f.end;release();await first;assert.equal(sent.length,0);
+ await n.tick(noticeClient(sent));assert.equal(sent.length,1);assert.match(sent[0].content,/chỉ còn đổi quà/);f.db.close();
+});
