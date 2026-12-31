@@ -2,10 +2,34 @@ const events=require('../game/seasonal_events');
 const {getPrefix}=require('../game/prefix');
 module.exports={name:'event',aliases:['sukien'],description:'Sự kiện theo mùa, quà kỷ niệm và bộ sưu tập',async execute(msg,args=[]){
  const s=events.getService(),u=msg.author.id,p=getPrefix(),action=(args[0]||'info').toLowerCase();
+ const ui=require('../game/seasonal_ui');
+ // Decorate a local adapter, never overwrite the caller's reply method.
+ const original=msg;
+ msg=Object.assign(Object.create(original),{reply(payload){
+  const data=typeof payload==='string'?{content:payload}:{...payload};
+  if(action!=='admin'){
+   const state=s.status(u);data.components ||= ui.navigation(u,state);
+   if(action==='shop'&&['active','exchange'].includes(state?.phase))data.components.push(...ui.rows(u,state,Object.entries(state.content.rewards).map(([id,r])=>[`preview_${id}`,r.name.replace(' · 2027','').replace(' · Lunar 2027','')])));
+  }
+  data.allowedMentions ||= {parse:[]};return original.reply(data);
+ }});
  try{
   if(action==='admin'){
    if(!(process.env.ADMIN_IDS||'').split(',').map(x=>x.trim()).includes(u))return msg.reply('🔒 Chỉ admin bot ADMIN_IDS quản lý lịch toàn bot.');
    const [sub,id,...rest]=args.slice(1);
+   if(sub==='channel'){
+    if(!msg.guild)return msg.reply('Chỉ cấu hình kênh trong server Discord.');
+    const db=require('../db/database');
+    if(id==='off'){db.prepare('DELETE FROM seasonal_channels WHERE guild_id=?').run(msg.guild.id);return msg.reply('✅ Đã tắt thông báo event tại server này.');}
+    const channelId=/^<#(\d+)>$/.exec(id||'')?.[1]||(/^\d+$/.test(id||'')?id:null);
+    if(!channelId)return msg.reply('Dùng event admin channel #kênh hoặc off.');
+    const channel=await msg.client.channels.fetch(channelId);
+    if(!channel||channel.guildId!==msg.guild.id||!channel.isTextBased()||typeof channel.send!=='function')return msg.reply('Cần kênh văn bản trong server hiện tại.');
+    const perms=channel.permissionsFor(msg.guild.members.me||await msg.guild.members.fetchMe());
+    if(!perms?.has(['ViewChannel','SendMessages']))return msg.reply('Bot cần View Channel và Send Messages trong kênh này.');
+    db.prepare('INSERT INTO seasonal_channels VALUES(?,?) ON CONFLICT(guild_id) DO UPDATE SET channel_id=excluded.channel_id').run(msg.guild.id,channelId);
+    return msg.reply(`✅ Kênh thông báo event: <#${channelId}>. Kiểm tra mỗi 30 giây; không ping everyone/role. Không thay đổi lịch mùa.`);
+   }
    if(sub==='preview')return msg.reply(JSON.stringify(events.CONTENT[id]||'Không có mùa này.',null,2));
    if(sub==='status'){const r=s.get(id);return msg.reply(r?JSON.stringify({...r,phase:s.phase(r)}):'Chưa có lịch.');}
    if(sub==='schedule'){
@@ -13,7 +37,7 @@ module.exports={name:'event',aliases:['sukien'],description:'Sự kiện theo m�
     s.schedule(id,rest.map(Date.parse));return msg.reply('✅ Đã lưu lịch cố định. Không ghi đè hoặc mở lại mùa; dùng admin status để kiểm tra.');
    }
    if(['pause','resume'].includes(sub)){s.pause(id,sub==='pause');return msg.reply('✅ Đã '+(sub==='pause'?'tạm dừng':'tiếp tục theo lịch gốc')+'.');}
-   return msg.reply(`${p}event admin preview/status lunar_2027 | schedule lunar_2027 <công-bố UTC> <mở UTC> <dừng UTC> <đóng-shop UTC> | pause/resume lunar_2027. Lịch không sửa/xóa, chơi 7–31 ngày, báo trước ít nhất 24h, shop thêm 1–7 ngày.`);
+   return msg.reply(`${p}event admin channel #kênh/off | preview/status lunar_2027 | schedule lunar_2027 <công-bố UTC> <mở UTC> <dừng UTC> <đóng-shop UTC> | pause/resume lunar_2027. Lịch không sửa/xóa, chơi 7–31 ngày, báo trước ít nhất 24h, shop thêm 1–7 ngày.`);
   }
   if(action==='collection'){
    const rows=s.collection(u);return msg.reply({content:'🏮 **Kỷ vật sự kiện của bạn**\n'+(rows.map(r=>`**${r.name}** · ${r.run}/${r.reward}\n${r.desc}`).join('\n')||'Chưa có kỷ vật.')+`\nDùng ${p}event equip <mùa> <quà> để trưng bày; equip off để cất hết. Quà không giao dịch/không bán, không phát lại phiên bản mùa cũ.`,allowedMentions:{parse:[]}});
