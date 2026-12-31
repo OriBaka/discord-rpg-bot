@@ -2,7 +2,7 @@
 
 Bot Discord RPG chơi bằng text: nhân vật, class, trang bị nhiều slot, săn quái, nghề, pet, bang hội, PvP, trade, quest và thành tựu.
 
-- **58 lệnh** prefix + **62 slash command** (40 người chơi + 15 admin)
+- **59 lệnh** prefix + **63 slash command** (40 người chơi + 15 admin)
 - Dữ liệu SQLite, không cần server database riêng
 - Node.js ≥ 18 (khuyến nghị 20)
 
@@ -1034,3 +1034,75 @@ tông da đen, vải đỏ than, thép sẫm và viền đồng nóng. Xem qua
 `%info item emberguard_coat` hoặc `%gear preview` khi đang mặc.
 Giữ nguyên **craft-exclusive**, không đổi giá/chỉ số/công thức hay class yêu cầu.
 Đây là 7/11 món; wand/focus/bow/quiver sẽ làm tiếp, chưa nhận là hoàn tất bộ.
+
+### 🏮 Seasonal events — Nguyệt Đăng (Lunar New Year 2027)
+
+`%event` / `/event args:...` (alias `%sukien`) là cửa vào cố định. Không tạo/xóa
+slash theo giờ (Discord sync có độ trễ); chỉ menu/hành động theo mùa đóng/mở.
+**Không có lịch production được seed**, Nguyệt Đăng mặc định ẩn, chưa phát hành.
+Không lịch = người chơi chỉ thấy không có sự kiện; admin bot có thể xem trước.
+Các action riêng không xuất hiện trong help chung, và khi hết mùa gọi lệnh cũ
+cũng không nhận/xu/đổi được. `collection/equip` vẫn dùng cho quà đã sở hữu.
+
+Quản trị **chỉ ADMIN_IDS**, không phải guild Administrator:
+
+```text
+%event admin preview lunar_2027
+%event admin status lunar_2027
+%event admin schedule lunar_2027 <announceUTC> <startUTC> <endUTC> <closeUTC>
+%event admin pause lunar_2027
+%event admin resume lunar_2027
+```
+
+Bốn mốc chuẩn `YYYY-MM-DDTHH:mm:ssZ`; lịch công bố từ hiện tại, trước mở >=24h,
+chơi 7–31 ngày (khuyên **14 ngày**), thêm 1–7 ngày chỉ đổi quà. Không đặt lịch
+trùng; lịch đã tạo không sửa/xóa hoặc dùng lại ID, kể cả mùa đã hết. Phases:
+ẩn → công bố → active → exchange → closed; pause chặn kiếm/đổi nhưng không
+kéo dài lịch, tới close vẫn đóng. Không tự động broadcast/kênh announce trong
+bản đầu: admin cần công bố lịch thủ công qua kênh thông báo hiện có. Lịch là
+giờ thật, không theo weather clock; ngày nhiệm vụ cố định UTC+7. Chưa có giao
+diện hủy/dời lịch, vì vậy phải kiểm tra kỹ bốn mốc trước khi schedule.
+
+**Lễ Hội Nguyệt Đăng:** linh thú Đăng Hồ dẫn ánh trăng qua Lurina, người chơi
+khôi phục ba đèn tế. Không cần RNG cực hiếm hoặc tranh hạng:
+
+- `%event quests`: mỗi ngày chọn **2 mục bất kỳ**: thắng hunt3, fish3/mine3/
+  gather3 có nguyên liệu, cook2 hoặc craft2 thành công. Một lệnh +1 (batch chỉ1),
+  chỉ ghi từ lúc active; admin cấp đồ, train, battle/tower không tính.
+- `%event daily`: đủ 2 mục nhận **20 Xu Đèn Xuân**, một lần/ngày.
+- `%event ritual`: sau daily, thắp một đèn tế, thêm **20 xu**; tối đa3 lần trên
+  3 ngày khác nhau (không cần liên tiếp). Đây là chuỗi tiến độ lễ hội, chưa có
+  minigame riêng hoặc mục tiêu cộng đồng.
+- `%event shop` / `%event buy <id>`: quà một lần/tài khoản/mùa, không RNG.
+
+| ID | Quà độc quyền Lunar 2027 | Xu | Điều kiện |
+|---|---|---:|---|
+| lantern | Đèn Nguyện Ước |20|—|
+| title | Người Thắp Nguyệt Đăng |40|—|
+| frame | Khung Nguyệt Đăng |60|—|
+| fox | Đăng Hồ, đồng hành trang trí có art |80|3 đèn tế|
+| weapon | Bộ skin kiếm/trượng/cung Nguyệt Đăng, có art |60|3 đèn tế|
+
+Tổng260 xu: **10 daily + 3 ritual** đủ cả bộ, nên lịch14 ngày cho phép bỏ lỡ
+vài ngày. Lịch7 ngày chỉ đủ chọn một số quà (200xu), không hứa lấy đủ bộ.
+Tiền mùa không mua bằng vàng/tiền thật, không chuyển/giao dịch/đổi ra vàng;
+mùa sau dùng ID và số dư khác. Bản Lunar2027 không phát lại. Muốn làm mùa mới
+phải thêm định nghĩa content được review trong code, không override mùa cũ.
+
+`%event collection` xem nguồn/mùa, `%event equip lunar_2027 fox` (hoặc
+lantern/title/frame/weapon), `%event equip off` cất toàn bộ. Mỗi loại trưng bày
+1 quà; quà dùng được sau đóng event, vĩnh viễn gắn Discord account. Không là
+item inventory/pet combat, không bán/trade/NPC cấp được. Profile `%me` hiển thị
+danh hiệu, kỷ vật, art Đăng Hồ; frame là màu đỏ son + viền chữ đèn trên embed,
+**không phải khung avatar Discord**. Skin weapon thay thumbnail trên `%me` và
+`%gear preview` khi cầm đúng sword/melee, wand/magic, bow/ranged; không thay ảnh
+info gốc, không đổi trang bị/thông số. Đồ HTTPS gốc vẫn giữ trong info; skin
+event được trang bị chủ động chỉ override ảnh hồ sơ/gallery.
+
+Quà, lịch sử nhận và trạng thái equip lưu riêng, không cascade theo reset
+nhân vật; reset không farm lại daily/ritual/quà. Transaction IMMEDIATE giữ
+claim/tiền cùng nhau, dedupe event ID cho hook; hai process không nhận thưởng
+hai lần. Hook chưa có outbox nên crash giữa gameplay settlement và record có
+thể mất một lượt góp; không replay reward. Không có timer để mở lại mùa sau
+restart; pha tính trực tiếp theo giờ ở mỗi thao tác. Không thay nguồn đồ craft/
+boss, không sức mạnh limited, không thêm nguồn nhận Kiếm Thất Đại Tội.

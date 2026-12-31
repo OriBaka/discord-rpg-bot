@@ -102,6 +102,7 @@ module.exports = {
     const coop = require('../game/contracts').getService().act(p.user_id, 'profile');
     embed.addFields({ name: '🤝 Thành tích hợp tác', value: `${coop.merit} công trạng · ${coop.completed} hợp đồng · ${coop.badge}` });
     const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
-    return msg.reply({ embeds: [embed], components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`inspect:gear:${p.user_id}`).setLabel('👕 Xem trước trang bị').setStyle(ButtonStyle.Secondary))] });
+    const eventFiles = require('../game/seasonal_display').apply(embed,p.user_id);
+    return msg.reply({ embeds: [embed], files:eventFiles, components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`inspect:gear:${p.user_id}`).setLabel('👕 Xem trước trang bị').setStyle(ButtonStyle.Secondary))] });
   },
 };

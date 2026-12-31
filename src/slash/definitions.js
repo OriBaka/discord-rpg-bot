@@ -54,6 +54,9 @@ const JOB_CHOICES = jobChoicesModule.JOB_TYPES.map(t => ({
 }));
 
 const definitions = [
+  { data: new SlashCommandBuilder().setName('event').setDescription('Sự kiện theo mùa và kỷ vật limited')
+      .addStringOption(o => o.setName('args').setDescription('info | quests | daily | ritual | shop | buy <quà> | collection | equip <mùa> <quà>')),
+    handler: simpleHandler('event', i => (i.options.getString('args') || '').trim().split(/\s+/).filter(Boolean)) },
   { data: new SlashCommandBuilder().setName('train').setDescription('Phòng tập nhánh chiến đấu, không thưởng hoặc khóa nhánh')
       .addStringOption(o => o.setName('args').setDescription('help | start magic hexer armor | act withering_hex | stop')),
     handler: simpleHandler('train', i => (i.options.getString('args') || '').trim().split(/\s+/).filter(Boolean)) },

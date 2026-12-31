@@ -56,6 +56,8 @@ function render(user){
  const e=new EmbedBuilder().setColor(0x5865F2).setTitle('👕 Xem trước trang bị').setDescription(lines.join('\n')).setFooter({text:'Chỉ đọc • Bấm từng món xem art/thông số • Món chưa có art vẫn hiện thông số, không dùng ảnh giả'});
  const weapon=equipped.weapon&&require('./items').getItem(equipped.weapon);
  const files=require('./item_art').applyItemArt(e,weapon);
+ const eventFiles=require('./seasonal_display').apply(e,user,{companion:false});
+ if(eventFiles.length)files.splice(0,files.length,...eventFiles);
  return {embeds:[e],files,components:detailRows(user,items,'gear'),allowedMentions:{parse:[]}};
 }
 async function handle(i){
