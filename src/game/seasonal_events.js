@@ -7,7 +7,7 @@ const CONTENT=Object.freeze({lunar_2027:{name:'Lễ Hội Nguyệt Đăng · Lun
  fox:{name:'Đăng Hồ · 2027',type:'companion',cost:80,challenge:3,desc:'Cáo linh hồn mang đèn, chỉ trang trí hồ sơ, không phải pet chiến đấu.'},
  weapon:{name:'Ấn Nguyệt Đăng · 2027',type:'weapon',cost:60,challenge:3,desc:'Bộ skin kiếm/trượng/cung trên hồ sơ và thư viện trang bị khi đang cầm đúng loại; không đổi item/chỉ số.'}
 }}});
-function migrate(){require('../db/database').exec(`
+function migrate(db=require('../db/database')){db.exec(`
  CREATE TABLE IF NOT EXISTS seasonal_runs(id TEXT PRIMARY KEY,announces INTEGER NOT NULL,starts INTEGER NOT NULL,ends INTEGER NOT NULL,closes INTEGER NOT NULL,paused INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS seasonal_wallets(run TEXT NOT NULL,user TEXT NOT NULL,coins INTEGER NOT NULL DEFAULT 0 CHECK(coins>=0),PRIMARY KEY(run,user));
  CREATE TABLE IF NOT EXISTS seasonal_progress(run TEXT NOT NULL,user TEXT NOT NULL,day INTEGER NOT NULL,kind TEXT NOT NULL,amount INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(run,user,day,kind));

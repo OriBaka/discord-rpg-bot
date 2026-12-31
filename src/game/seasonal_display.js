@@ -1,19 +1,17 @@
 const path=require('node:path');
-function apply(embed,user,{companion=true,weaponImage=true}={}){
- const rows=require('./seasonal_events').getService().appearance(user),files=[];
+function renderAppearance(embed,rows,{companion=true,weaponImage=true,primaryClass,weaponType}={}){
+ const files=[];
  const get=type=>rows.find(r=>r.type===type);
  const title=get('title'),frame=get('frame'),fox=get('companion'),weapon=get('weapon'),keepsake=get('keepsake');
  if(frame){embed.setColor(0xC93636);embed.setTitle(`🏮 ${embed.data.title || 'Hồ sơ'} 🏮`.slice(0,256));}
  if(title)embed.addFields({name:'🏮 Danh hiệu sự kiện',value:title.name});
  if(weapon){
-  const p=require('./player').getPlayer(user);const names={melee:'Kiếm Nguyệt Đăng',magic:'Trượng Nguyệt Đăng',ranged:'Cung Nguyệt Đăng'};
-  embed.addFields({name:'✨ Dấu ấn ngoại hình vũ khí',value:`${names[p?.primary_class]||'Ấn Nguyệt Đăng'} · Lunar 2027 (skin hiển thị khi cầm đúng sword/wand/bow, không đổi chỉ số)`});
+  const names={melee:'Kiếm Nguyệt Đăng',magic:'Trượng Nguyệt Đăng',ranged:'Cung Nguyệt Đăng'};
+  embed.addFields({name:'✨ Dấu ấn ngoại hình vũ khí',value:`${names[primaryClass]||'Ấn Nguyệt Đăng'} · Lunar 2027 (skin hiển thị khi cầm đúng sword/wand/bow, không đổi chỉ số)`});
   if(weaponImage){
-   const itemId=require('./slots').getEquipped(user).weapon;
-   const item=itemId&&require('./items').getItem(itemId);
    const types={melee:'sword',magic:'wand',ranged:'bow'};
-   const kind=types[p?.primary_class];
-   if(kind&&item?.weapon_type===kind){const name=`lunar-2027-${kind}.png`;embed.setThumbnail(`attachment://${name}`);files.push({attachment:path.join(__dirname,`../../assets/events/lunar_2027_${kind}.png`),name});}
+   const kind=types[primaryClass];
+   if(kind&&weaponType===kind){const name=`lunar-2027-${kind}.png`;embed.setThumbnail(`attachment://${name}`);files.push({attachment:path.join(__dirname,`../../assets/events/lunar_2027_${kind}.png`),name});}
   }
  }
  if(keepsake)embed.addFields({name:'🕯️ Kỷ vật trưng bày',value:keepsake.name});
@@ -23,4 +21,14 @@ function apply(embed,user,{companion=true,weaponImage=true}={}){
  }
  return files;
 }
-module.exports={apply};
+function apply(embed,user,options={}){
+ const rows=require('./seasonal_events').getService().appearance(user);
+ let primaryClass,weaponType;
+ if(rows.some(r=>r.type==='weapon')){
+  primaryClass=require('./player').getPlayer(user)?.primary_class;
+  const itemId=require('./slots').getEquipped(user).weapon;
+  weaponType=itemId&&require('./items').getItem(itemId)?.weapon_type;
+ }
+ return renderAppearance(embed,rows,{...options,primaryClass,weaponType});
+}
+module.exports={apply,renderAppearance};

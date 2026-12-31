@@ -187,6 +187,7 @@ async function shutdown(signal) {
     if (dashboard) {
       await new Promise(resolve => { dashboard.close(resolve); dashboard.closeIdleConnections(); });
     }
+    require('./game/seasonal_rehearsal').stop();
     await require('./game/seasonal_notifications').stop();
     await require('./game/world_weather').stop();
     await require('./game/backup').getService(client).stop();
