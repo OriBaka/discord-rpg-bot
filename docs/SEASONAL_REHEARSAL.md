@@ -40,7 +40,9 @@ quyền admin bot.
 2. Bấm **Mở hoạt động thử**. Nhận xu ngay: bị từ chối do thiếu hai mục tiêu.
 3. Bấm **Mô phỏng 2 mục**: đủ hunt + fishing. Bấm lại không vượt cap.
 4. **Nhận xu thử**: +20 xu giả. Bấm lại: không nhận lần hai trong ngày.
-5. **Thắp đèn thử**: +20 xu giả. Bấm lại: không tăng lần hai trong ngày.
+5. **Dẫn Đăng Hồ thử**: chọn qua bốn cảnh. Mở hoặc chọn ba lượt đầu chưa tăng
+   xu; lượt cuối mới +20 xu giả và một đèn tế. Bấm nút cũ không tăng lần hai.
+   Bấm Dẫn Đăng Hồ lại xem đoạn kết, không nhận thêm. Thử nhánh khác ở ngày sau.
 6. Vào **Shop thử** → **Xem fox**: xem ảnh, giá, điều kiện và nút xác nhận.
    Chưa đủ ba đèn thì xác nhận thất bại, không trừ xu.
 7. **Qua 1 ngày giả** rồi lặp bước 3–5. Ba ngày đủ ba đèn, không cần liên tiếp.
@@ -75,3 +77,18 @@ Demo kiểm tra UI Discord và luật seasonal với dữ liệu cách ly, **kh�
 Chỉ đặt lịch production sau khi đã chọn ngày và duyệt checklist. Lịch đã tạo
 không có giao diện hủy/dời; tuyệt đối không dùng schedule thật chỉ để diễn tập.
 Nguyệt Đăng vẫn không có lịch seed mặc định.
+
+
+### Kiểm tra thêm cho chuyến Rừng Sương
+
+- Đang ở cảnh hai, đóng bảng rồi mở lại Dẫn Đăng Hồ: vẫn ở cảnh hai.
+- Các lựa chọn thay lời dẫn và có ba kết thúc, nhưng tất cả thưởng bằng nhau.
+- Thử nút cảnh trước hoặc bấm liên tiếp: chỉ tiến một bước, không nhảy cảnh.
+- Tạm dừng giữa chuyến: không chọn tiếp được; resume cùng ngày tiếp tục được.
+- Qua ngày giả khi chưa xong: chuyến cũ không dùng được; cần daily ngày mới.
+- Chuyển exchange/closed khi còn cảnh cuối: không thể hoàn thành/nhận xu.
+- Bảng thử không đưa lệnh văn bản production cho lựa chọn trong RAM.
+
+Lưu ý: demo vẫn mất tiến độ khi restart. Tính lưu chuyến đi qua restart của
+production được kiểm tra tự động với DB file; không dùng demo RAM để chứng
+minh độ bền volume Railway.

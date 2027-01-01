@@ -15,6 +15,7 @@ function migrate(db=require('../db/database')){db.exec(`
  CREATE TABLE IF NOT EXISTS seasonal_daily(run TEXT NOT NULL,user TEXT NOT NULL,day INTEGER NOT NULL,PRIMARY KEY(run,user,day));
  CREATE TABLE IF NOT EXISTS seasonal_rituals(run TEXT NOT NULL,user TEXT NOT NULL,day INTEGER NOT NULL,PRIMARY KEY(run,user,day));
  CREATE TABLE IF NOT EXISTS seasonal_claims(run TEXT NOT NULL,user TEXT NOT NULL,reward TEXT NOT NULL,claimed INTEGER NOT NULL,PRIMARY KEY(run,user,reward));
+ CREATE TABLE IF NOT EXISTS seasonal_journeys(run TEXT NOT NULL,user TEXT NOT NULL,day INTEGER NOT NULL,token TEXT NOT NULL UNIQUE,step INTEGER NOT NULL DEFAULT 0 CHECK(step BETWEEN 0 AND 4),path TEXT NOT NULL DEFAULT '[]',PRIMARY KEY(run,user,day));
  CREATE TABLE IF NOT EXISTS seasonal_equipped(user TEXT NOT NULL,type TEXT NOT NULL,run TEXT NOT NULL,reward TEXT NOT NULL,PRIMARY KEY(user,type));
  CREATE TRIGGER IF NOT EXISTS seasonal_schedule_lock BEFORE UPDATE OF id,announces,starts,ends,closes ON seasonal_runs BEGIN SELECT RAISE(ABORT,'Schedule is immutable'); END;
  CREATE TRIGGER IF NOT EXISTS seasonal_no_delete BEFORE DELETE ON seasonal_runs BEGIN SELECT RAISE(ABORT,'Season cannot be reopened'); END;
@@ -37,7 +38,7 @@ function createService(db,clock=Date.now){
  function status(user,id){
   const r=id?get(id):visible()[0];if(!r||['hidden','closed'].includes(phase(r)))return null;
   const wallet=db.prepare('SELECT coins FROM seasonal_wallets WHERE run=? AND user=?').get(r.id,user);
-  return {...r,phase:phase(r),content:CONTENT[r.id],coins:wallet?.coins||0,day:day(),progress:db.prepare('SELECT kind,amount FROM seasonal_progress WHERE run=? AND user=? AND day=?').all(r.id,user,day()),daily:!!db.prepare('SELECT 1 FROM seasonal_daily WHERE run=? AND user=? AND day=?').get(r.id,user,day()),rituals:db.prepare('SELECT COUNT(*) n FROM seasonal_rituals WHERE run=? AND user=?').get(r.id,user).n,ritualToday:!!db.prepare('SELECT 1 FROM seasonal_rituals WHERE run=? AND user=? AND day=?').get(r.id,user,day()),claims:db.prepare('SELECT reward FROM seasonal_claims WHERE run=? AND user=?').all(r.id,user).map(x=>x.reward)};
+  return {...r,phase:phase(r),content:CONTENT[r.id],coins:wallet?.coins||0,day:day(),progress:db.prepare('SELECT kind,amount FROM seasonal_progress WHERE run=? AND user=? AND day=?').all(r.id,user,day()),daily:!!db.prepare('SELECT 1 FROM seasonal_daily WHERE run=? AND user=? AND day=?').get(r.id,user,day()),rituals:db.prepare('SELECT COUNT(*) n FROM seasonal_rituals WHERE run=? AND user=?').get(r.id,user).n,ritualToday:!!db.prepare('SELECT 1 FROM seasonal_rituals WHERE run=? AND user=? AND day=?').get(r.id,user,day()),journey:db.prepare('SELECT * FROM seasonal_journeys WHERE run=? AND user=? AND day=?').get(r.id,user,day())||null,claims:db.prepare('SELECT reward FROM seasonal_claims WHERE run=? AND user=?').all(r.id,user).map(x=>x.reward)};
  }
  function credit(id,u,n){db.prepare('INSERT INTO seasonal_wallets VALUES(?,?,?) ON CONFLICT(run,user) DO UPDATE SET coins=coins+excluded.coins').run(id,u,n);}
  function record(u,event,kind){return atomic(()=>{
@@ -60,7 +61,7 @@ function createService(db,clock=Date.now){
     if(!s.daily)fail('Nhận nhiệm vụ ngày trước rồi thắp đèn tế.');
     if(s.ritualToday)fail('Hôm nay đã thắp đèn.');
     if(s.rituals>=3)fail('Đã hoàn thành chuỗi 3 đèn tế.');
-    db.prepare('INSERT INTO seasonal_rituals VALUES(?,?,?)').run(s.id,u,day());credit(s.id,u,20);
+    if(!s.journey)db.prepare('INSERT INTO seasonal_journeys(run,user,day,token) VALUES(?,?,?,?)').run(s.id,u,day(),require('node:crypto').randomBytes(8).toString('hex'));
    }
   }else if(action==='buy'){
    if(!Object.hasOwn(s.content.rewards,reward))fail('Quà không hợp lệ.');
@@ -71,6 +72,22 @@ function createService(db,clock=Date.now){
   }else fail('Thao tác không hợp lệ.');
   return status(u,s.id);
  });}
+ // Each choice is compare-and-advance inside the same IMMEDIATE transaction as payout.
+ function choose(u,run,token,step,choice){return atomic(()=>{
+  const s=status(u);
+  if(!s||s.id!==run||s.phase!=='active')fail('Chuyến đi chưa mở, đã dừng hoặc đang tạm dừng.');
+  if(!db.prepare('SELECT 1 FROM players WHERE user_id=?').get(u))fail('Cần nhân vật để tham gia.');
+  if(!s.daily)fail('Nhận nhiệm vụ ngày trước rồi dẫn Đăng Hồ.');
+  if(s.ritualToday||s.rituals>=3)fail('Đã thắp đèn hôm nay hoặc đã hoàn thành 3 đèn tế.');
+  const j=s.journey;
+  if(!j||j.token!==token||!Number.isInteger(step)||step!==j.step||step>=4||!Number.isInteger(choice)||choice<0||choice>1)fail('Lựa chọn cũ hoặc không hợp lệ. Mở event ritual để tiếp tục bước hiện tại.');
+  const path=JSON.parse(j.path);path.push(choice);
+  if(!db.prepare('UPDATE seasonal_journeys SET step=step+1,path=? WHERE run=? AND user=? AND day=? AND token=? AND step=?').run(JSON.stringify(path),run,u,s.day,token,step).changes)fail('Lựa chọn cũ. Mở event ritual để tiếp tục.');
+  if(step+1===require('./lantern_journey').STEPS){
+   db.prepare('INSERT INTO seasonal_rituals VALUES(?,?,?)').run(run,u,s.day);credit(run,u,20);
+  }
+  return status(u,run);
+ });}
  function collection(u){return db.prepare('SELECT * FROM seasonal_claims WHERE user=? ORDER BY run,reward').all(u).map(r=>({...r,...CONTENT[r.run]?.rewards[r.reward]}));}
  function equip(u,run,reward){
   if(run==='off'){db.prepare('DELETE FROM seasonal_equipped WHERE user=?').run(u);return;}
@@ -79,7 +96,7 @@ function createService(db,clock=Date.now){
  }
  function appearance(u){return db.prepare('SELECT * FROM seasonal_equipped WHERE user=?').all(u).filter(r=>collection(u).some(c=>c.run===r.run&&c.reward===r.reward)).map(r=>({...r,...CONTENT[r.run].rewards[r.reward]}));}
  function pause(id,value){if(!get(id)||clock()>=get(id).closes)fail('Không có mùa hoặc mùa đã kết thúc.');db.prepare('UPDATE seasonal_runs SET paused=? WHERE id=?').run(value?1:0,id);}
- return {schedule,status,record,act,collection,equip,appearance,pause,phase,get};
+ return {schedule,status,record,act,choose,collection,equip,appearance,pause,phase,get};
 }
 let service;const getService=()=>service ||= createService(require('../db/database'));
 function recordAction(msg,kind){const id=msg._interaction?.id||msg.id;if(!id)return;try{getService().record(msg.author.id,`${kind}:${id}`,kind);}catch(e){console.error('[seasonal hook]',e);}}

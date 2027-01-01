@@ -7,6 +7,7 @@ after(()=>demo.stop());
 const text=p=>[p.content,...(p.embeds||[]).map(e=>JSON.stringify(e.data))].join('\n');
 function fixture(){let now=Date.UTC(2027,0,1);const allowed=new Set(['A','B']);const manager=demo.createManager({clock:()=>now,authorize:u=>allowed.has(u)});return {manager,allowed,time:n=>now=n,now:()=>now};}
 function buttons(payload){return payload.components.flatMap(r=>r.toJSON().components);}
+function finish(m,s){let payload=m.act('A',s.id,'ritual');assert.doesNotMatch(JSON.stringify(payload.embeds[0].data),/event choose/);for(let i=0;i<4;i++){const action=buttons(payload).find(b=>b.custom_id.split(':').at(-1).startsWith('journey_')).custom_id.split(':').at(-1);payload=m.act('A',s.id,action);}return payload;}
 test('rehearsal exercises real seasonal rules, all rewards and cosmetic rendering without touching production',()=>{
  const f=fixture(),before=root.serialize(),m=f.manager,s=m.create('A');
  try{
@@ -21,7 +22,7 @@ test('rehearsal exercises real seasonal rules, all rewards and cosmetic renderin
    m.act('A',s.id,'complete');m.act('A',s.id,'complete');
    assert.equal(s.service.status('A').progress.find(p=>p.kind==='hunt').amount,3);
    m.act('A',s.id,'daily');
-   if(day<3)m.act('A',s.id,'ritual');
+   if(day<3)finish(m,s);
   }
   assert.equal(s.service.status('A').coins,260);
   assert.equal(s.service.status('A').rituals,3);
@@ -43,7 +44,7 @@ test('rehearsal exercises real seasonal rules, all rewards and cosmetic renderin
 test('rehearsal pause/exchange/close checks apply even to stale buttons; collection survives simulated close only in RAM',()=>{
  const {manager:m}=fixture(),s=m.create('A');
  try{
-  m.act('A',s.id,'active');m.act('A',s.id,'complete');m.act('A',s.id,'daily');m.act('A',s.id,'ritual');
+  m.act('A',s.id,'active');m.act('A',s.id,'complete');m.act('A',s.id,'daily');finish(m,s);
   m.act('A',s.id,'pause');assert.match(text(m.act('A',s.id,'confirm_title')),/tạm dừng/);assert.equal(s.service.status('A').coins,40);
   m.act('A',s.id,'resume');m.act('A',s.id,'exchange');assert.match(text(m.act('A',s.id,'daily')),/ngừng hoạt động/);
   m.act('A',s.id,'confirm_title');assert.equal(s.service.collection('A').length,1);
