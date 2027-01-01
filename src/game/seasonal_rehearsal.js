@@ -3,7 +3,7 @@ const Database=require('better-sqlite3');
 const {randomBytes}=require('node:crypto');
 const {ActionRowBuilder,ButtonBuilder,ButtonStyle,EmbedBuilder}=require('discord.js');
 const events=require('./seasonal_events');
-const {preview}=require('./seasonal_ui');
+const {preview,journey}=require('./seasonal_ui');
 const {renderAppearance}=require('./seasonal_display');
 const DAY=86400000,TTL=30*60000,LIMIT=20;
 const SEASON='lunar_2027';
@@ -34,7 +34,9 @@ function createManager({clock=Date.now,authorize=isAdmin}={}){
   const service=s.service,state=service.status(s.owner),phase=service.phase(service.get(SEASON));
   const wallet=s.db.prepare('SELECT coins FROM seasonal_wallets WHERE run=? AND user=?').get(SEASON,s.owner)?.coins||0;
   let payload,extra=[];
-  if(view.startsWith('preview_')){
+  if(view==='journey'){
+   payload=journey(s.owner,state);payload.embeds[0].setFields({name:'Chỉ thao tác trong RAM',value:'Dùng các nút lựa chọn bên dưới; tiến độ và thưởng chỉ thuộc phiên THỬ.'});extra=payload.components.flatMap(row=>row.toJSON().components).filter(button=>button.custom_id.split(':').at(-1).startsWith('journey_')).map(button=>[button.custom_id.split(':').at(-1),button.label]);
+  }else if(view.startsWith('preview_')){
    const reward=view.slice(8);payload=preview(s.owner,state,reward);extra=[[`confirm_${reward}`,'Xác nhận đổi THỬ'],['shop','Về shop thử']];
   }else if(view==='profile'){
    const embed=new EmbedBuilder().setTitle('Hồ sơ nhân vật THỬ').setDescription(`Class thử: ${s.primaryClass} · cầm vũ khí phù hợp. Không dùng dữ liệu nhân vật thật.`);
@@ -51,7 +53,7 @@ function createManager({clock=Date.now,authorize=isAdmin}={}){
   }else{
    payload={content:`**Nguyệt Đăng — ${phase}**\nĐồng hồ giả: ${new Date(s.now).toISOString()}\nXu giả: **${wallet}** · Đèn tế: ${state?.rituals??s.db.prepare('SELECT COUNT(*) n FROM seasonal_rituals WHERE run=? AND user=?').get(SEASON,s.owner).n}/3\n${state?Object.entries(state.content.quests).map(([k,n])=>`${k}: ${state.progress.find(p=>p.kind===k)?.amount||0}/${n}`).join(' · '):'Nhiệm vụ/shop không khả dụng ở giai đoạn này.'}\nDaily hôm nay: ${state?.daily?'đã nhận':'chưa nhận hoặc không khả dụng'}.\nNút Mô phỏng 2 mục ghi nhận đủ hunt + fishing trong DB RAM; sau đó tự bấm nhận xu và thắp đèn. Qua ngày để lặp lại, 10 daily + 3 đèn đủ 260 xu giả.`};
   }
-  const common=[['info','Bảng thử'],['active','Mở hoạt động thử'],['complete','Mô phỏng 2 mục'],['daily','Nhận xu thử'],['ritual','Thắp đèn thử'],['nextday','Qua 1 ngày giả'],['exchange','Chỉ đổi quà thử'],['closed','Đóng mùa thử'],['pause','Tạm dừng thử'],['resume','Tiếp tục thử'],['shop','Shop thử'],['collection','Bộ sưu tập thử'],['profile','Hồ sơ thử'],['stop','Kết thúc phiên']];
+  const common=[['info','Bảng thử'],['active','Mở hoạt động thử'],['complete','Mô phỏng 2 mục'],['daily','Nhận xu thử'],['ritual','Dẫn Đăng Hồ thử'],['nextday','Qua 1 ngày giả'],['exchange','Chỉ đổi quà thử'],['closed','Đóng mùa thử'],['pause','Tạm dừng thử'],['resume','Tiếp tục thử'],['shop','Shop thử'],['collection','Bộ sưu tập thử'],['profile','Hồ sơ thử'],['stop','Kết thúc phiên']];
   const items=[...new Map([...extra,...common].map(x=>[x[0],x])).values()];
   const banner='🧪 **DIỄN TẬP — KHÔNG PHẢI EVENT THẬT**\nXu/quà/hồ sơ chỉ trong RAM, không chuyển sang tài khoản thật, không gửi thông báo. Phiên mất khi restart hoặc sau 30 phút.\n';
   return {...payload,content:banner+(note?`${note}\n`:'')+(payload.content||''),components:controls(s,items),allowedMentions:{parse:[]}};
@@ -68,7 +70,12 @@ function createManager({clock=Date.now,authorize=isAdmin}={}){
    else if(action==='complete'){
     if(phase()!=='active')throw Error('Chỉ mô phỏng mục tiêu khi đang active.');
     for(const kind of ['hunt','fishing'])for(let i=0;i<events.CONTENT[SEASON].quests[kind];i++)service.record(user,`demo:${++s.seq}`,kind);
-   }else if(['daily','ritual'].includes(action)){service.act(user,action);note='✅ Đã nhận phần thưởng THỬ.';}
+   }else if(action==='daily'){service.act(user,action);note='✅ Đã nhận phần thưởng THỬ.';}
+   else if(action==='ritual'){const state=service.status(user);if(!state?.ritualToday||!state.journey)service.act(user,'ritual');view='journey';}
+   else if(action.startsWith('journey_')){
+    const match=/^journey_([a-f0-9]{16})_([0-3])_([01])$/.exec(action);if(!match)throw Error('Nút chuyến đi thử không hợp lệ.');
+    service.choose(user,SEASON,match[1],Number(match[2]),Number(match[3]));view='journey';
+   }
    else if(['pause','resume'].includes(action))service.pause(SEASON,action==='pause');
    else if(action.startsWith('confirm_')){service.act(user,'buy',action.slice(8));view='collection';note='✅ Đã đổi quà THỬ, không nhận quà thật.';}
    else if(action.startsWith('equip_')){service.equip(user,SEASON,action.slice(6));view='profile';}

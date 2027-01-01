@@ -50,9 +50,17 @@ module.exports={name:'event',aliases:['sukien'],description:'Sự kiện theo m�
   const state=s.status(u);if(!state)return msg.reply('Hiện chưa có sự kiện. Kỷ vật đã nhận vẫn xem bằng event collection.');
   if(state.phase==='paused')return msg.reply('Sự kiện đang tạm dừng. Lịch kết thúc không tự gia hạn; vui lòng đợi thông báo quản trị.');
   const c=state.content;
-  if(['daily','ritual','buy'].includes(action)){const r=s.act(u,action,args[1]);return msg.reply(`✅ ${action==='buy'?'Đã nhận quà vĩnh viễn':action==='daily'?'Nhận 20 Xu Đèn Xuân':'Thắp đèn tế, nhận 20 xu'}! Số dư ${r.coins} xu. Xem event collection hoặc event shop.`);}
+  if(action==='ritual'){
+   // Viewing today's ending is read-only; beginning/resuming never credits coins.
+   const r=state.ritualToday&&state.journey?state:s.act(u,'ritual');return msg.reply(ui.journey(u,r));
+  }
+  if(action==='choose'){
+   if(args.length!==5||!/^([0-3])$/.test(args[3])||!/^([12])$/.test(args[4]))return msg.reply('Dùng các nút lựa chọn, hoặc sao chép lệnh event choose dưới cảnh truyện.');
+   return msg.reply(ui.journey(u,s.choose(u,args[1],args[2],Number(args[3]),Number(args[4])-1)));
+  }
+  if(['daily','buy'].includes(action)){const r=s.act(u,action,args[1]);return msg.reply(`✅ ${action==='buy'?'Đã nhận quà vĩnh viễn':'Nhận 20 Xu Đèn Xuân'}! Số dư ${r.coins} xu. Xem event collection hoặc event shop.`);}
   if(action==='shop'&&['active','exchange'].includes(state.phase))return msg.reply(`🏮 **Quà độc quyền ${c.name}** · ${state.coins} xu\n`+Object.entries(c.rewards).map(([id,r])=>`\`${id}\` **${r.name}** · ${r.cost} xu${r.challenge?' · cần 3 đèn tế':''}${state.claims.includes(id)?' · ĐÃ NHẬN':''}\n${r.desc}`).join('\n')+`\nMỗi quà 1 lần/tài khoản/mùa, không giao dịch. ${p}event buy <id>. Shop đóng <t:${Math.floor(state.closes/1000)}:F>.`);
-  if(action==='quests'&&state.phase==='active')return msg.reply(`🏮 **Nhiệm vụ ngày (đổi ngày UTC+7)**\n`+Object.entries(c.quests).map(([k,n])=>`${k}: ${state.progress.find(r=>r.kind===k)?.amount||0}/${n} lượt thành công`).join('\n')+`\nHoàn thành 2 mục bất kỳ → ${p}event daily nhận 20 xu. Sau đó ${p}event ritual thắp đèn, +20 xu cho 3 ngày đầu tiên (không cần liên tiếp). Đã thắp ${state.rituals}/3.\nMột lệnh thành công +1, batch craft/cook chỉ +1. Không tính trước giờ mở, admin cấp đồ hoặc phòng tập.`);
+  if(action==='quests'&&state.phase==='active')return msg.reply(`🏮 **Nhiệm vụ ngày (đổi ngày UTC+7)**\n`+Object.entries(c.quests).map(([k,n])=>`${k}: ${state.progress.find(r=>r.kind===k)?.amount||0}/${n} lượt thành công`).join('\n')+`\nHoàn thành 2 mục bất kỳ → ${p}event daily nhận 20 xu. Sau đó ${p}event ritual dẫn Đăng Hồ qua 4 lựa chọn để thắp đèn, +20 xu khi hoàn thành trên tối đa 3 ngày (không cần liên tiếp). Đã thắp ${state.rituals}/3.\nMột lệnh thành công +1, batch craft/cook chỉ +1. Không tính trước giờ mở, admin cấp đồ hoặc phòng tập.`);
   return msg.reply(`🏮 **${c.name}** · ${state.phase}\nLinh thú Đăng Hồ dẫn ánh nguyệt về Lurina. Hãy khôi phục ba đèn tế để giữ đường trời sáng.\nMở <t:${Math.floor(state.starts/1000)}:F> · dừng kiếm xu <t:${Math.floor(state.ends/1000)}:F> · đóng đổi quà <t:${Math.floor(state.closes/1000)}:F>.\n${state.phase==='announced'?'Nhiệm vụ và shop chưa mở.':`${p}event quests · daily · ritual · shop · buy <quà>\nXu hiện có: ${state.coins}`}\nToàn bộ quà chỉ trang trí; phiên bản Lunar 2027 không phát lại. ${p}event collection xem kỷ vật. Giá quà: 20/40/60/80/60 xu; bộ đầy đủ 260 xu. 10 ngày làm daily + 3 đèn tế đủ bộ. Không cần RNG hiếm; lịch tối thiểu 7 ngày cho phép chọn quà, không đảm bảo lấy đủ bộ nếu mùa ngắn.`);
  }catch(e){if(e.code){console.error('[seasonal]',e);return msg.reply('⚠️ Không xử lý được; kiểm tra event collection/info trước khi thử lại.');}return msg.reply(`❌ ${e.message}`);}
 }};

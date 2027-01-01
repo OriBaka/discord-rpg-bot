@@ -1070,9 +1070,10 @@ khôi phục ba đèn tế. Không cần RNG cực hiếm hoặc tranh hạng:
   gather3 có nguyên liệu, cook2 hoặc craft2 thành công. Một lệnh +1 (batch chỉ1),
   chỉ ghi từ lúc active; admin cấp đồ, train, battle/tower không tính.
 - `%event daily`: đủ 2 mục nhận **20 Xu Đèn Xuân**, một lần/ngày.
-- `%event ritual`: sau daily, thắp một đèn tế, thêm **20 xu**; tối đa3 lần trên
-  3 ngày khác nhau (không cần liên tiếp). Đây là chuỗi tiến độ lễ hội, chưa có
-  minigame riêng hoặc mục tiêu cộng đồng.
+- `%event ritual`: sau daily, bắt đầu/tiếp tục **Dẫn Đăng Hồ qua Rừng Sương**,
+  chuyến truyện 4 lựa chọn để thắp một đèn tế. Chỉ sau lựa chọn cuối mới thêm
+  **20 xu**, tối đa3 lần trên 3 ngày khác nhau (không cần liên tiếp). Không có
+  lựa chọn sai làm mất quà, không RNG, không cộng sức mạnh. Chưa có mục tiêu cộng đồng.
 - `%event shop` / `%event buy <id>`: quà một lần/tài khoản/mùa, không RNG.
 
 | ID | Quà độc quyền Lunar 2027 | Xu | Điều kiện |
@@ -1111,7 +1112,7 @@ boss, không sức mạnh limited, không thêm nguồn nhận Kiếm Thất Đ�
 ### Bảng event và thông báo theo lịch
 
 `%event` hoặc `/event` mở bảng nút cá nhân: Lễ hội, Kỷ vật của tôi,
-Nhiệm vụ hôm nay, Nhận xu, Thắp đèn tế và Đổi quà tùy giai đoạn.
+Nhiệm vụ hôm nay, Nhận xu, Dẫn Đăng Hồ và Đổi quà tùy giai đoạn.
 Shop có nút xem từng quà, mô tả/giá/điều kiện và **Xác nhận đổi**;
 Đăng Hồ và bộ skin có ảnh minh họa (skin minh họa kiếm, phần thưởng gồm cả
 kiếm/trượng/cung). Xem trước không trừ xu. Lệnh gõ `buy` cũ vẫn được hỗ trợ.
@@ -1154,3 +1155,38 @@ namespace riêng, không gọi handler event production.
 Xem [checklist diễn tập trên Discord](docs/SEASONAL_REHEARSAL.md). Demo không thay
 thế smoke test Railway/Discord hay kiểm tra giao nhận thông báo thật; mặc định
 mùa vẫn ẩn và chưa có lịch production.
+
+
+### Dẫn Đăng Hồ qua Rừng Sương
+
+Sau nhận daily, bấm **Dẫn Đăng Hồ** hoặc `%event ritual` để mở chuyến đi:
+**chiếc đèn lạc → cầu sương → người giữ chuông → đài nguyện ước**. Mỗi cảnh
+có hai lựa chọn; lựa chọn trước đổi lời dẫn cảnh sau. Ba sắc thái đêm luân
+phiên theo ngày UTC+7 và ba kết thúc: **Bến Đèn Đoàn Viên**, **Đường Sao Xuyên
+Sương**, **Giao Ước Nguyệt Đăng**. Mọi đường đi đều hoàn thành và thưởng bằng
+nhau, không mất HP/vàng/đồ, không yêu cầu class/level/trang bị mạnh.
+
+Không thêm daily hay tiền thưởng mới: chuyến đi **thay bước nhận ritual cũ**,
+không thay giá quà hoặc tổng 260 xu cần để đủ bộ. Mở/tiếp tục chuyến đi chưa
+nhận xu; bốn lựa chọn kết thúc mới atomically ghi đèn tế và cộng 20 xu. Tối
+đa ba ngày hoàn thành, không cần liên tiếp. Không có thưởng riêng cho từng
+nhánh hay bộ sưu tập kết thúc.
+
+Tiến độ từng lựa chọn lưu SQLite qua restart; `%event ritual` trở lại bước
+đang dở, hoặc xem đoạn kết nếu hôm nay đã hoàn thành. Nút/lệnh chứa mã chuyến
+đi và số bước: click hai lần, nút bước cũ, mùa cũ hoặc token người khác không
+nhảy bước/nhận lại xu. Có lệnh văn bản `event choose ...` đi kèm từng cảnh
+để sao chép khi không dùng nút, không cần tự nhớ cú pháp. `/event` dùng cùng
+handler qua trường args.
+
+Chuyến đi gắn ngày **UTC+7**: qua nửa đêm, chuyến chưa xong hết hiệu lực,
+không tự cộng đèn/xu và không xóa xu daily đã nhận. Ngày mới cần daily mới
+rồi bắt đầu chuyến khác; không có phạt hay trừ vật phẩm. Pause chặn tiến độ;
+resume trong cùng ngày tiếp tục được. Hết thời gian chơi thì không hoàn
+thành chuyến dở, kể cả shop vẫn trong giai đoạn exchange; tới close vẫn đóng.
+Lịch sử ritual có trước bản này giữ nguyên, không backfill hoặc phát lại xu.
+
+`%event admin demo` đã dùng cùng chuyến đi trong RAM: mô phỏng daily, bấm
+Dẫn Đăng Hồ thử rồi chọn đủ bốn lượt. Đồng hồ giả/nút thử không tương tác với
+chuyến đi hoặc phần thưởng production. Cần thử lại phần truyện mới trên
+Discord trước khi duyệt lịch mở; bản này không tự tạo lịch thật.

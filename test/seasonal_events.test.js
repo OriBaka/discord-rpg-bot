@@ -5,7 +5,8 @@ function fixture(){const Database=require('better-sqlite3'),db=new Database(':me
  for(const r of root.prepare("SELECT sql FROM sqlite_master WHERE name LIKE 'seasonal_%' AND sql IS NOT NULL ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END").all())db.exec(r.sql);
  let now=100000000;const s=events.createService(db,()=>now),start=now+2*DAY,end=start+14*DAY,close=end+2*DAY;
  return {db,s,start,end,close,time:n=>now=n,schedule:()=>s.schedule('lunar_2027',[100000001,start,end,close]),done:(u='A',tag='x')=>{for(const k of ['hunt','fishing'])for(let i=0;i<3;i++)s.record(u,tag+k+i,k);}};}
-function earn(f,days=3){for(let i=0;i<days;i++){f.time(f.start+i*DAY);f.done('A','d'+i);f.s.act('A','daily');if(i<3)f.s.act('A','ritual');}}
+function finish(s,u='A'){let state=s.act(u,'ritual');for(let i=0;i<4;i++){const j=state.journey;state=s.choose(u,state.id,j.token,j.step,0);}return state;}
+function earn(f,days=3){for(let i=0;i<days;i++){f.time(f.start+i*DAY);f.done('A','d'+i);f.s.act('A','daily');if(i<3)finish(f.s);}}
 test('production migration seeds no live season and default command does not reveal hidden content',async()=>{
  assert.equal(root.prepare('SELECT COUNT(*) n FROM seasonal_runs').get().n,0);const m=h.fakeMessage('NO_EVENT');await commands.get('event').execute(m,['shop']);assert.match(m._text(),/chưa có sự kiện/);assert.doesNotMatch(m._text(),/fox|Nguyệt Đăng/);
 });
@@ -18,7 +19,7 @@ test('immutable unique schedule has notice, overlap/duration checks and real pha
 });
 test('successful action dedup, choice of daily goals, capped progress and VN day rollover',()=>{
  const f=fixture();f.schedule();f.time(f.start);f.s.record('A','same','hunt');f.s.record('A','same','hunt');assert.equal(f.s.status('A').progress[0].amount,1);assert.throws(()=>f.s.act('A','daily'),/2 mục tiêu/);
- f.done();assert.equal(f.s.status('A').progress.find(p=>p.kind==='hunt').amount,3);assert.equal(f.s.act('A','daily').coins,20);assert.throws(()=>f.s.act('A','daily'),/Đã nhận/);assert.equal(f.s.act('A','ritual').coins,40);assert.throws(()=>f.s.act('A','ritual'),/đã thắp/);
+ f.done();assert.equal(f.s.status('A').progress.find(p=>p.kind==='hunt').amount,3);assert.equal(f.s.act('A','daily').coins,20);assert.throws(()=>f.s.act('A','daily'),/Đã nhận/);assert.equal(finish(f.s).coins,40);assert.throws(()=>f.s.act('A','ritual'),/đã thắp/);
  f.time(f.start+DAY);assert.equal(f.s.status('A').daily,false);assert.equal(f.s.status('A').progress.length,0);assert.equal(f.s.status('A').coins,40);f.db.close();
 });
 test('challenge and one-time shop redemption remain atomic, closed shop never redeems; rewards persist',()=>{
@@ -59,7 +60,7 @@ test('real gameplay hooks, concurrent claim, persistent limited cosmetics and hi
  }finally{Math.random=old;}
  const {execFile}=require('node:child_process');const script=`const db=require('./src/db/database');const s=require('./src/game/seasonal_events').getService();try{s.act('LUNAR_LIVE','daily');}catch(e){if(!/Đã nhận/.test(e.message))throw e;}db.close();`;
  const child=()=>new Promise((resolve,reject)=>execFile(process.execPath,['-e',script],{cwd:h.ROOT,env:process.env},e=>e?reject(e):resolve()));await Promise.all([child(),child()]);assert.equal(svc.status(u).coins,20);
- assert.equal(svc.act(u,'ritual').coins,40);svc.act(u,'buy','title');assert.equal(svc.status(u).coins,0);svc.equip(u,'lunar_2027','title');
+ assert.equal(finish(svc,u).coins,40);svc.act(u,'buy','title');assert.equal(svc.status(u).coins,0);svc.equip(u,'lunar_2027','title');
  // Cosmetic fixtures to test all rendering types without adding acquisition bypasses.
  for(const id of ['fox','frame','weapon','lantern'])root.prepare('INSERT INTO seasonal_claims VALUES(?,?,?,?)').run('lunar_2027',u,id,now);
  for(const id of ['fox','frame','weapon','lantern'])svc.equip(u,'lunar_2027',id);
